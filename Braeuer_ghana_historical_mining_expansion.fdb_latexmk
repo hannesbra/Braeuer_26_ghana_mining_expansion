@@ -1,22 +1,22 @@
 # Fdb version 4
-["bibtex Braeuer_ghana_historical_mining_expansion"] 1796130020.10034 "Braeuer_ghana_historical_mining_expansion.aux" "Braeuer_ghana_historical_mining_expansion.bbl" "Braeuer_ghana_historical_mining_expansion" 1796134206.45064 0
+["bibtex Braeuer_ghana_historical_mining_expansion"] 1796130020.10034 "Braeuer_ghana_historical_mining_expansion.aux" "Braeuer_ghana_historical_mining_expansion.bbl" "Braeuer_ghana_historical_mining_expansion" 1796148894.57382 0
   "./references.bib" 1795013343 840700 f9adaa2640940647630b0be1a5689853 ""
-  "Braeuer_ghana_historical_mining_expansion.aux" 1796134205 17391 e376628c8da846396a1639393d89ec19 "pdflatex"
+  "Braeuer_ghana_historical_mining_expansion.aux" 1796148893 17391 e376628c8da846396a1639393d89ec19 "pdflatex"
   "C:/Users/hanne/AppData/Local/Programs/MiKTeX/bibtex/bst/apacite/apacite.bst" 1374952728 146156 9d7b79dbf9d91133318126032cff8c27 ""
   (generated)
   "Braeuer_ghana_historical_mining_expansion.bbl"
   "Braeuer_ghana_historical_mining_expansion.blg"
   (rewritten before read)
-["cusdep tex aux Braeuer_supplementary_material_ghana_historical"] 1796132599.44177 "Braeuer_supplementary_material_ghana_historical.tex" "Braeuer_supplementary_material_ghana_historical.aux" "Braeuer_supplementary_material_ghana_historical" 1796134206.45045 0
+["cusdep tex aux Braeuer_supplementary_material_ghana_historical"] 1796132599.44177 "Braeuer_supplementary_material_ghana_historical.tex" "Braeuer_supplementary_material_ghana_historical.aux" "Braeuer_supplementary_material_ghana_historical" 1796148894.57365 0
   "Braeuer_supplementary_material_ghana_historical.tex" 1796132210 40074 2ddee5131c698f3808102222a5005206 ""
   (generated)
   "Braeuer_supplementary_material_ghana_historical.aux"
   (rewritten before read)
-["pdflatex"] 1796134201.33025 "c:/Users/hanne/Documents/GitHub/ghana-remote-sensing-paper/1_GISience & Remote Sensing/Braeuer_ghana_historical_mining_expansion.tex" "Braeuer_ghana_historical_mining_expansion.pdf" "Braeuer_ghana_historical_mining_expansion" 1796134206.4515 0
-  "Braeuer_ghana_historical_mining_expansion.aux" 1796134205 17391 e376628c8da846396a1639393d89ec19 "pdflatex"
+["pdflatex"] 1796148888.10494 "c:/Users/hanne/Documents/GitHub/Braeuer_26_ghana_mining_expansion/Braeuer_ghana_historical_mining_expansion.tex" "Braeuer_ghana_historical_mining_expansion.pdf" "Braeuer_ghana_historical_mining_expansion" 1796148894.57451 0
+  "Braeuer_ghana_historical_mining_expansion.aux" 1796148893 17391 e376628c8da846396a1639393d89ec19 "pdflatex"
   "Braeuer_ghana_historical_mining_expansion.bbl" 1796130020 48965 70a12ed5607943e797a45eb4ebe13946 "bibtex Braeuer_ghana_historical_mining_expansion"
-  "Braeuer_ghana_historical_mining_expansion.out" 1796134205 3181 afd1f27cfdf71a96aae4455488a95168 "pdflatex"
-  "Braeuer_ghana_historical_mining_expansion.tex" 1796134200 49539 7da97fa4a2b8dfa05baab406c18b5753 ""
+  "Braeuer_ghana_historical_mining_expansion.out" 1796148893 3181 afd1f27cfdf71a96aae4455488a95168 "pdflatex"
+  "Braeuer_ghana_historical_mining_expansion.tex" 1796148887 49535 ba844af18fa6e104b2d8a8e34916ccd1 ""
   "Braeuer_supplementary_material_ghana_historical.aux" 1796132136 21314 de5136a9352d61c3d3548b6c5a6a7fa2 "cusdep tex aux Braeuer_supplementary_material_ghana_historical"
   "Braeuer_supplementary_material_ghana_historical.tex" 1796132210 40074 2ddee5131c698f3808102222a5005206 ""
   "C:/Users/hanne/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map" 1793957499 82507 a9eef8696c92627b87e9975edea03b2a ""
@@ -189,7 +189,7 @@
   "C:/Users/hanne/AppData/Local/Programs/MiKTeX/tex/latex/tools/xr.sty" 1761901070 3650 cab7901f2aaf6db19e9e6f14e5e45c0f ""
   "C:/Users/hanne/AppData/Local/Programs/MiKTeX/tex/latex/url/url.sty" 1388490452 12796 8edb7d69a20b857904dd0ea757c14ec9 ""
   "C:/Users/hanne/AppData/Local/Programs/MiKTeX/tex/latex/xcolor/xcolor.sty" 1729265222 55384 b454dec21c2d9f45ec0b793f0995b992 ""
-  "c:/Users/hanne/Documents/GitHub/ghana-remote-sensing-paper/1_GISience & Remote Sensing/Braeuer_ghana_historical_mining_expansion.tex" 1796134200 49539 7da97fa4a2b8dfa05baab406c18b5753 ""
+  "c:/Users/hanne/Documents/GitHub/Braeuer_26_ghana_mining_expansion/Braeuer_ghana_historical_mining_expansion.tex" 1796148887 49535 ba844af18fa6e104b2d8a8e34916ccd1 ""
   "figures/fig_constraint_vs_gold.pdf" 1795441402 27692 6588fe3c162e4afffe92f600c627a772 ""
   "figures/fig_onset_map.png" 1795438928 1313751 2048bd558b44e2e32d4c0d0dde491133 ""
   "figures/fig_overlay_4panel.png" 1795438893 7229043 34c772ed0868068ebcf00aa36adf2db4 ""

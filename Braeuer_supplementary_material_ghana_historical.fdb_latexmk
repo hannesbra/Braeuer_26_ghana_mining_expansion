@@ -1,17 +1,17 @@
 # Fdb version 4
-["bibtex Braeuer_supplementary_material_ghana_historical"] 1796131413.44407 "Braeuer_supplementary_material_ghana_historical.aux" "Braeuer_supplementary_material_ghana_historical.bbl" "Braeuer_supplementary_material_ghana_historical" 1796132137.29094 0
+["bibtex Braeuer_supplementary_material_ghana_historical"] 1796131413.44407 "Braeuer_supplementary_material_ghana_historical.aux" "Braeuer_supplementary_material_ghana_historical.bbl" "Braeuer_supplementary_material_ghana_historical" 1796148936.07462 0
   "./references.bib" 1795013343 840700 f9adaa2640940647630b0be1a5689853 ""
-  "Braeuer_supplementary_material_ghana_historical.aux" 1796132136 21314 de5136a9352d61c3d3548b6c5a6a7fa2 "pdflatex"
+  "Braeuer_supplementary_material_ghana_historical.aux" 1796148935 21314 de5136a9352d61c3d3548b6c5a6a7fa2 "pdflatex"
   "C:/Users/hanne/AppData/Local/Programs/MiKTeX/bibtex/bst/apacite/apacite.bst" 1374952728 146156 9d7b79dbf9d91133318126032cff8c27 ""
   (generated)
   "Braeuer_supplementary_material_ghana_historical.bbl"
   "Braeuer_supplementary_material_ghana_historical.blg"
   (rewritten before read)
-["pdflatex"] 1796132130.32029 "c:/Users/hanne/Documents/GitHub/ghana-remote-sensing-paper/1_GISience & Remote Sensing/Braeuer_supplementary_material_ghana_historical.tex" "Braeuer_supplementary_material_ghana_historical.pdf" "Braeuer_supplementary_material_ghana_historical" 1796132137.29154 0
-  "Braeuer_supplementary_material_ghana_historical.aux" 1796132136 21314 de5136a9352d61c3d3548b6c5a6a7fa2 "pdflatex"
+["pdflatex"] 1796148928.76988 "c:/Users/hanne/Documents/GitHub/Braeuer_26_ghana_mining_expansion/Braeuer_supplementary_material_ghana_historical.tex" "Braeuer_supplementary_material_ghana_historical.pdf" "Braeuer_supplementary_material_ghana_historical" 1796148936.07531 0
+  "Braeuer_supplementary_material_ghana_historical.aux" 1796148935 21314 de5136a9352d61c3d3548b6c5a6a7fa2 "pdflatex"
   "Braeuer_supplementary_material_ghana_historical.bbl" 1796131413 23253 5268949fb2e5aba0fbd4214a93d8e338 "bibtex Braeuer_supplementary_material_ghana_historical"
-  "Braeuer_supplementary_material_ghana_historical.out" 1796132136 3774 cb2553e0ca28702c2d2b5eb867368b1a "pdflatex"
-  "Braeuer_supplementary_material_ghana_historical.tex" 1796132129 40074 2ddee5131c698f3808102222a5005206 ""
+  "Braeuer_supplementary_material_ghana_historical.out" 1796148935 3774 cb2553e0ca28702c2d2b5eb867368b1a "pdflatex"
+  "Braeuer_supplementary_material_ghana_historical.tex" 1796148928 40070 e98132c6c9ccd8fe79998d00e4b30540 ""
   "C:/Users/hanne/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map" 1793957499 82507 a9eef8696c92627b87e9975edea03b2a ""
   "C:/Users/hanne/AppData/Local/MiKTeX/fonts/pk/ljfour/jknappen/ec/dpi600/ecbi1095.pk" 1782987012 38336 c69d50ec017537462f49bf6093b3d6a8 ""
   "C:/Users/hanne/AppData/Local/MiKTeX/fonts/pk/ljfour/jknappen/ec/dpi600/ecbx0800.pk" 1782986189 19872 05461b47d591d847455247c7498c846f ""
@@ -146,7 +146,7 @@
   "C:/Users/hanne/AppData/Local/Programs/MiKTeX/tex/latex/tools/array.sty" 1761901070 15651 9d7c62df82cb29a555c00550babfe364 ""
   "C:/Users/hanne/AppData/Local/Programs/MiKTeX/tex/latex/url/url.sty" 1388490452 12796 8edb7d69a20b857904dd0ea757c14ec9 ""
   "C:/Users/hanne/AppData/Local/Programs/MiKTeX/tex/latex/xcolor/xcolor.sty" 1729265222 55384 b454dec21c2d9f45ec0b793f0995b992 ""
-  "c:/Users/hanne/Documents/GitHub/ghana-remote-sensing-paper/1_GISience & Remote Sensing/Braeuer_supplementary_material_ghana_historical.tex" 1796132129 40074 2ddee5131c698f3808102222a5005206 ""
+  "c:/Users/hanne/Documents/GitHub/Braeuer_26_ghana_mining_expansion/Braeuer_supplementary_material_ghana_historical.tex" 1796148928 40070 e98132c6c9ccd8fe79998d00e4b30540 ""
   "figures/area_uncertainty.png" 1795345603 272736 528e87eeab7e14ba0fd438f2a8950dd9 ""
   "figures/drop_cluster_importance_multimetric.pdf" 1795446421 51922 768c339507570d8111e7b1ab7c5c838e ""
   "figures/feature_overlap_heatmap.pdf" 1795164002 24666 c8163b862c939b0080ab68c5a4e9cadd ""
