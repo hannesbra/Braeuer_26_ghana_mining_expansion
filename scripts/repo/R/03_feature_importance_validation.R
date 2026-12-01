@@ -3,8 +3,9 @@
 # ----------------------------------------------------------------
 # Feature audit for the NATIONAL model (10). Documents the band choice:
 # the final model uses all 27 candidate bands (locked in 00_config.R),
-# because they beat the selected top-10 set under spatial CV. The
-# top-10 set written here is the M1 benchmark in 41.
+# because no selected subset beat them under spatial CV (same accuracy,
+# McNemar not significant), so there is no reason to drop bands. The
+# selected top-10 set written here is the M1 benchmark in 41.
 #
 # National (main text)
 #   1. Permutation importance of all candidate bands (repeated RF fits).
@@ -18,14 +19,20 @@
 #      inflated by choosing bands on the test data. Also gives how often
 #      each band is chosen (selection stability).
 #   6. Drop-family importance: CV with one correlation family removed.
-#   7. Paired McNemar tests between the band sets.
+#   7. Paired McNemar tests of every band set against the set used by 10.
+#      `better` names a winner only if p < 0.05; the raw count of
+#      uniquely correct points is in `more_correct`. Points are
+#      spatially autocorrelated, so p-values are optimistic.
 #
 # Zones (appendix)
 #   8. Per-zone permutation importance, literature vs data-driven
-#      overlap, and drop-family importance for zone-only models.
+#      overlap (top-k in every scope, Jaccard), and drop-family
+#      importance for zone-only models.
 #
 # Candidate bands exclude quality bands and, by default, the nightlight
-# bands (sensor change in 2013; see 00_config.R).
+# bands (sensor change in 2013; see 00_config.R). Training points
+# outside the composite (ocean pixels at the coast) are dropped by
+# prepare_training_data().
 #
 # Outputs (PATHS$out_validation)
 #   tables/national_selected_features.csv  top-10 set (M1 benchmark in 41;
@@ -35,18 +42,15 @@
 #   tables/nested_selection_by_fold.csv       bands chosen per outer fold
 #   tables/selection_stability.csv            selection frequency per band
 #   tables/feature_set_cv_summary.csv         national band sets, spatial CV
-#   tables/feature_set_mcnemar.csv            paired tests
+#   tables/feature_set_mcnemar.csv            paired tests vs set used by 10
 #   tables/drop_cluster_importance.csv        scope x family deltas
 #   tables/feature_set_comparison.csv         literature vs data-driven overlap
-#   Figures go to P5_RESULTS/figures/03_feature_audit/:
-#   importance_national.png
-#   plots/selection_stability.png
-#   plots/feature_set_comparison.png
-#   plots/corr_heatmap_<scope>.png, dendrogram_<scope>.png
-#   plots/drop_cluster_importance_mining_f1.png
-#   plots/drop_cluster_importance_multimetric.png
-#   plots/feature_overlap_heatmap.png
 #   models/cv_folds_national.rds              shared folds (via 01_utils)
+# Figures (P5_RESULTS/figures/03_feature_audit/, .png + .pdf)
+#   importance_national, selection_stability, feature_set_comparison,
+#   corr_heatmap_<scope>, dendrogram_<scope>,
+#   drop_cluster_importance_mining_f1, drop_cluster_importance_multimetric,
+#   feature_overlap_heatmap
 # ================================================================
 
 source("R/00_config.R")
@@ -65,7 +69,7 @@ start_time <- Sys.time()
 
 AUDIT_CONFIG <- list(
   top_k             = NATIONAL_CONFIG$top_k,
-  selection_rule    = NATIONAL_CONFIG$selection_rule,   # final rule for 10
+  selection_rule    = NATIONAL_CONFIG$selection_rule,   # rule for the benchmark subset
   cluster_h         = NATIONAL_CONFIG$cluster_h,        # |rho| > 1 - h
   corr_method       = "spearman",
   n_imp_repeats     = 5,     # RF fits averaged for full-data importance
@@ -170,7 +174,7 @@ select_features <- function(imp, clusters, k, rule) {
 
 # Spatial CV on the shared folds, restricted to `rows` (training and
 # test). National scope uses the same seeds and settings as 10, so the
-# selected set reproduces 10's OOF predictions.
+# locked set reproduces 10's OOF predictions (same band order required).
 cv_scope <- function(feats, rows = seq_len(n), seed_base = CV_CONFIG$seed) {
   feats    <- intersect(feats, names(df))
   prob     <- matrix(NA_real_, n, 3, dimnames = list(NULL, CLASS_LEVELS))
@@ -330,13 +334,33 @@ set_defs <- list(
   decorrelated     = sel_sets$decorrelated
 )
 
+# Reference set = the set 10 will use (locked list, else the selected file)
+sel_name <- AUDIT_CONFIG$selection_rule
+locked   <- NATIONAL_CONFIG$features
+if (is.null(locked)) {
+  main_name <- sel_name
+} else {
+  locked    <- intersect(locked, names(df))
+  hit       <- names(set_defs)[vapply(set_defs, function(s) setequal(s, locked), logical(1))]
+  if (length(hit)) {
+    main_name <- hit[1]
+    if (!identical(set_defs[[main_name]], locked))
+      warning("NATIONAL_CONFIG$features matches '", main_name, "' but in a different ",
+              "band order; 10's CV will not reproduce this run exactly.", call. = FALSE)
+  } else {
+    set_defs$national_config <- locked
+    main_name <- "national_config"
+  }
+}
+cat(sprintf("  reference (used by 10): %s\n", main_name))
+
 cv_sets <- lapply(names(set_defs), function(nm) {
   cat(sprintf("  %-18s (%d bands)\n", nm, length(set_defs[[nm]])))
   cv_scope(set_defs[[nm]])
 })
 names(cv_sets) <- names(set_defs)
-cv_sets[[paste0("nested_", "top_k")]]        <- nested$top_k
-cv_sets[[paste0("nested_", "decorrelated")]] <- nested$decorrelated
+cv_sets[["nested_top_k"]]        <- nested$top_k
+cv_sets[["nested_decorrelated"]] <- nested$decorrelated
 
 set_summary <- bind_rows(lapply(names(cv_sets), function(nm) {
   s <- cv_summary(cv_sets[[nm]])
@@ -346,6 +370,7 @@ set_summary <- bind_rows(lapply(names(cv_sets), function(nm) {
         selection_on = ifelse(grepl("^nested_", nm), "training folds only",
                               ifelse(nm %in% c("top_k", "decorrelated"),
                                      "all data (optimistic)", "fixed a priori")),
+        used_by_10 = nm == main_name,
         s)
 }))
 write_csv(set_summary, file.path(out_dir, "tables", "feature_set_cv_summary.csv"))
@@ -354,23 +379,27 @@ print(set_summary |> select(config, n_bands, selection_on, mean_accuracy,
                             mean_log_loss),
       digits = 3, row.names = FALSE)
 
-sel_name <- AUDIT_CONFIG$selection_rule
 opt <- set_summary$mean_accuracy[set_summary$config == sel_name] -
   set_summary$mean_accuracy[set_summary$config == paste0("nested_", sel_name)]
 cat(sprintf("\n  Selection optimism (%s, all-data minus nested accuracy): %+.3f\n",
             sel_name, opt))
 
-# ---- Paired McNemar tests ---------------------------------------
-cat("\n[6/8] Paired McNemar tests\n")
-others <- setdiff(names(cv_sets), sel_name)
+# ---- Paired McNemar tests (reference = set used by 10) -------------
+# `more_correct` = which set had more uniquely correct points (raw count).
+# `better`       = winner only if p < 0.05, else "no significant difference".
+# Points are spatially autocorrelated, so p-values are optimistic.
+cat(sprintf("\n[6/8] Paired McNemar tests (reference: %s)\n", main_name))
+others <- setdiff(names(cv_sets), main_name)
 mcnemar_sets <- bind_rows(lapply(others, function(o)
-  run_mcnemar(cv_sets[[sel_name]]$pred, cv_sets[[o]]$pred, y, sel_name, o)))
+  run_mcnemar(cv_sets[[main_name]]$pred, cv_sets[[o]]$pred, y, main_name, o))) |>
+  mutate(more_correct = better,
+         better = ifelse(significant_005, better, "no significant difference"))
 write_csv(mcnemar_sets, file.path(out_dir, "tables", "feature_set_mcnemar.csv"))
 print(mcnemar_sets |> select(comparison, n_paired, a_only_correct, b_only_correct,
                              p_value, test_used, better),
       row.names = FALSE)
 
-# ---- Final selected set for 10 ------------------------------------
+# ---- Selected subset -> benchmark file for 41 (M1) ------------------
 final_set <- sel_sets[[sel_name]]
 selected_tbl <- imp_nat |>
   filter(feature %in% final_set) |>
@@ -385,10 +414,11 @@ selected_tbl <- imp_nat |>
          nested_selection_freq, rule, top_k, cluster_h, created)
 write_csv(selected_tbl, NATIONAL_CONFIG$selected_file)
 
-cat(sprintf("\n  Selected national band set -> %s\n", NATIONAL_CONFIG$selected_file))
-cat("  To freeze it, paste into NATIONAL_CONFIG in 00_config.R:\n")
-cat(sprintf("    features = c(%s),\n",
-            paste(sprintf('"%s"', final_set), collapse = ", ")))
+cat(sprintf("\n  Selected %s subset (benchmark for 41) -> %s\n",
+            sel_name, NATIONAL_CONFIG$selected_file))
+if (!is.null(NATIONAL_CONFIG$features))
+  cat(sprintf("  10 uses the locked list in NATIONAL_CONFIG$features (%d bands).\n",
+              length(NATIONAL_CONFIG$features)))
 
 # ================================================================
 # 7. DROP-FAMILY IMPORTANCE (national + zones)
@@ -449,8 +479,8 @@ write_csv(cluster_importance,
 for (s in unique(cluster_importance$zone)) {
   top <- cluster_importance |> filter(zone == s) |>
     arrange(desc(delta_mining_f1)) |> head(3)
-  cat(sprintf("\n  %s (base mining F1 %.3f), top families:\n",
-              toupper(s), top$base_mining_f1[1]))
+  cat(sprintf("\n  %s (base mining F1 %.3f, %d folds), top families:\n",
+              toupper(s), top$base_mining_f1[1], top$n_folds[1]))
   for (i in seq_len(nrow(top)))
     cat(sprintf("    family %2d  dF1 %+.4f  dAcc %+.4f  dLogLoss %+.4f | %s\n",
                 top$cluster[i], top$delta_mining_f1[i], top$delta_accuracy[i],
@@ -460,38 +490,31 @@ for (s in unique(cluster_importance$zone)) {
 # ================================================================
 # 8. ZONE APPENDIX: literature vs data-driven overlap
 # ================================================================
+# Data-driven = top-k by permutation importance in every scope
+# (national included), so all rows are compared the same way.
 
 cat("\n[8/8] Literature vs data-driven overlap\n")
 
 overlap_row <- function(scope, lit, dat) {
   inter <- intersect(lit, dat)
-  rho <- NA_real_
-  if (length(inter) >= 3) {
-    ranks <- kitchen_sink_imp |> filter(zone == scope)
-    rho <- stats::cor(match(inter, lit), ranks$rank[match(inter, ranks$feature)],
-                      method = "spearman")
-  }
   data.frame(zone = scope, n_literature = length(lit), n_data_driven = length(dat),
              n_overlap = length(inter), jaccard = length(inter) / length(union(lit, dat)),
-             spearman_rho = rho,
              overlap_features = paste(inter, collapse = ", "),
              only_literature  = paste(setdiff(lit, dat), collapse = ", "),
              only_data_driven = paste(setdiff(dat, lit), collapse = ", "),
              stringsAsFactors = FALSE)
 }
 
-zone_topk <- lapply(setdiff(names(importance_by_scope), "national"), function(z)
+scope_topk <- lapply(names(importance_by_scope), function(z)
   head(importance_by_scope[[z]]$feature, AUDIT_CONFIG$top_k))
-names(zone_topk) <- setdiff(names(importance_by_scope), "national")
+names(scope_topk) <- names(importance_by_scope)
+scope_lit <- function(z) if (z == "national") literature_union else
+  intersect(REGIONAL_FEATURES[[z]], candidates)
 
-set_comparison <- bind_rows(
-  overlap_row("national", literature_union, final_set),
-  bind_rows(lapply(names(zone_topk), function(z)
-    overlap_row(z, intersect(REGIONAL_FEATURES[[z]], candidates), zone_topk[[z]])))
-)
+set_comparison <- bind_rows(lapply(names(scope_topk), function(z)
+  overlap_row(z, scope_lit(z), scope_topk[[z]])))
 write_csv(set_comparison, file.path(out_dir, "tables", "feature_set_comparison.csv"))
-print(set_comparison |> select(zone, n_literature, n_data_driven, n_overlap,
-                               jaccard, spearman_rho),
+print(set_comparison |> select(zone, n_literature, n_data_driven, n_overlap, jaccard),
       digits = 3, row.names = FALSE)
 
 # ================================================================
@@ -522,7 +545,7 @@ save_both <- function(fig, path, width, height) {
          width = width, height = height, units = "in", bg = "white")
 }
 
-# (a) National importance, selected bands highlighted
+# (a) National importance, selected subset highlighted
 imp_plot <- imp_nat |>
   mutate(selected = feature %in% final_set,
          feature  = factor(feature, levels = feature[order(importance)]))
@@ -533,12 +556,13 @@ fig_imp <- ggplot(imp_plot, aes(importance, feature, fill = selected)) +
                 width = 0.3, linewidth = 0.3, colour = "grey30",
                 orientation = "y", na.rm = TRUE) +
   scale_fill_manual(values = c(`TRUE` = "#D55E00", `FALSE` = "#BBBBBB"),
-                    labels = c(`TRUE` = "selected", `FALSE` = "not selected"),
+                    labels = c(`TRUE` = sprintf("%s top-%d", sel_name, AUDIT_CONFIG$top_k),
+                               `FALSE` = "other"),
                     name = NULL) +
-  labs(x = sprintf("Permutation importance (mean \u00b1 SD, %d RF fits)",
+  labs(x = sprintf("Permutation importance (mean ± SD, %d RF fits)",
                    AUDIT_CONFIG$n_imp_repeats), y = NULL,
        title = "National band importance",
-       subtitle = sprintf("Selected: %s rule, k = %d", sel_name, AUDIT_CONFIG$top_k)) +
+       subtitle = sprintf("Highlighted: %s rule, k = %d", sel_name, AUDIT_CONFIG$top_k)) +
   theme_pub() + theme(legend.position = "bottom", panel.grid.major.y = element_blank())
 save_both(fig_imp, file.path(plot_dir, "importance_national.png"),
           7, max(4, 0.22 * nrow(imp_plot) + 1.5))
@@ -551,7 +575,7 @@ fig_stab <- ggplot(stab_plot, aes(selection_freq, feature, fill = in_full_data_s
   geom_col(width = 0.7, colour = "grey20", linewidth = 0.2) +
   scale_x_continuous(limits = c(0, 1), labels = scales::percent) +
   scale_fill_manual(values = c(`TRUE` = "#D55E00", `FALSE` = "#BBBBBB"),
-                    labels = c(`TRUE` = "in final set", `FALSE` = "not in final set"),
+                    labels = c(`TRUE` = "in all-data selection", `FALSE` = "not in all-data selection"),
                     name = NULL) +
   labs(x = sprintf("Share of %d outer folds in which the band was selected", n_outer),
        y = NULL, title = "Selection stability (nested)") +
@@ -560,8 +584,16 @@ save_both(fig_stab, file.path(plot_dir, "selection_stability.png"),
           6.5, max(3.5, 0.25 * nrow(stab_plot) + 1.5))
 
 # (c) National band sets: accuracy (95% CI) and mining F1 (SD)
-cfg_levels <- c("all_candidates", "literature_union", "top_k", "decorrelated",
-                "nested_top_k", "nested_decorrelated")
+cfg_levels <- intersect(c("all_candidates", "national_config", "literature_union",
+                          "top_k", "decorrelated", "nested_top_k",
+                          "nested_decorrelated"), set_summary$config)
+cfg_labels <- c(all_candidates      = sprintf("All %d bands", length(candidates)),
+                national_config     = "Locked national set",
+                literature_union    = "Literature bands",
+                top_k               = "Top-10",
+                decorrelated        = "Decorrelated top-10",
+                nested_top_k        = "Top-10\n(nested)",
+                nested_decorrelated = "Decorrelated top-10\n(nested)")
 cmp_plot <- bind_rows(
   set_summary |> transmute(config, metric = "Accuracy", mean = mean_accuracy,
                            lo = ci95_lower, hi = ci95_upper, selection_on),
@@ -569,12 +601,6 @@ cmp_plot <- bind_rows(
                            lo = pmax(mean_mining_f1 - sd_mining_f1, 0),
                            hi = pmin(mean_mining_f1 + sd_mining_f1, 1), selection_on)
 ) |> mutate(config = factor(config, levels = cfg_levels))
-cfg_labels <- c(all_candidates      = "All 27 bands",
-                literature_union    = "Literature bands",
-                top_k               = "Top-10",
-                decorrelated        = "Decorrelated top-10",
-                nested_top_k        = "Top-10\n(nested)",
-                nested_decorrelated = "Decorrelated top-10\n(nested)")
 fig_cfg <- ggplot(cmp_plot, aes(config, mean, fill = selection_on)) +
   geom_col(width = 0.65, colour = "black", linewidth = 0.2) +
   geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.2, linewidth = 0.4) +
@@ -586,7 +612,7 @@ fig_cfg <- ggplot(cmp_plot, aes(config, mean, fill = selection_on)) +
                                "training folds only" = "#4477AA"),
                     name = "Bands selected on") +
   scale_y_continuous(limits = c(0, 1.08), breaks = seq(0, 1, 0.25), expand = c(0, 0)) +
-  labs(x = NULL, y = "Spatial CV (accuracy: mean \u00b1 95% CI; F1: mean \u00b1 SD)",
+  labs(x = NULL, y = "Spatial CV (accuracy: mean ± 95% CI; F1: mean ± SD)",
        title = "National band sets under spatial cross-validation",
        subtitle = sprintf("Shared folds, buffer %.1f km, n = %d",
                           folds$buffer_m / 1000, n)) +
@@ -689,9 +715,9 @@ fig_mF1 <- ggplot(plot_data_mF1,
   scale_y_discrete(labels = strip_scope) +
   scale_x_continuous(limits = c(-lim, lim), expand = expansion(mult = 0.02)) +
   scale_fill_manual(values = c(`TRUE` = "#D55E00", `FALSE` = "#BBBBBB"), guide = "none") +
-  labs(y = NULL, x = "\u0394 Mining F1 (baseline \u2212 without family)",
+  labs(y = NULL, x = "Δ Mining F1 (baseline − without family)",
        title = "Drop-family importance for mining detection",
-       subtitle = sprintf("Families = correlation clusters at |\u03c1| > %.1f. Positive: removing the family hurts.",
+       subtitle = sprintf("Families = correlation clusters at |ρ| > %.1f. Positive: removing the family hurts.",
                           1 - AUDIT_CONFIG$cluster_h)) +
   theme_bars(11)
 save_both(fig_mF1, file.path(plot_dir, "drop_cluster_importance_mining_f1.png"),
@@ -713,27 +739,21 @@ fig_multi <- ggplot(plot_data_multi, aes(y = key, x = delta, fill = delta > 0)) 
   scale_x_continuous(n.breaks = 4, expand = expansion(mult = 0.08)) +
   scale_fill_manual(values = c(`TRUE` = "#4477AA", `FALSE` = "#BBBBBB"), guide = "none") +
   labs(y = NULL,
-       x = "\u0394 metric (baseline \u2212 without family; log-loss: without \u2212 baseline)",
+       x = "Δ metric (baseline − without family; log-loss: without − baseline)",
        title = "Drop-family importance across three metrics",
        subtitle = "Mining F1 and log-loss react to probability shifts that accuracy misses.") +
   theme_bars(10)
 save_both(fig_multi, file.path(plot_dir, "drop_cluster_importance_multimetric.png"),
           12, max(4.5, 0.28 * nrow(plot_data_mF1) + 0.5 * n_scopes + 1.8))
 
-# (f) Band membership: literature vs data-driven (zones) and national
-overlap_df <- bind_rows(
-  data.frame(zone = "national", feature = union(literature_union, final_set),
-             in_lit = NA, in_data = NA),
-  bind_rows(lapply(names(zone_topk), function(z) {
-    lit <- intersect(REGIONAL_FEATURES[[z]], candidates)
-    data.frame(zone = z, feature = union(lit, zone_topk[[z]]), in_lit = NA, in_data = NA)
-  }))
-) |>
-  rowwise() |>
-  mutate(in_lit  = feature %in% (if (zone == "national") literature_union else
-    intersect(REGIONAL_FEATURES[[zone]], candidates)),
-    in_data = feature %in% (if (zone == "national") final_set else zone_topk[[zone]])) |>
-  ungroup() |>
+# (f) Band membership: literature vs data-driven top-k, every scope
+overlap_df <- bind_rows(lapply(names(scope_topk), function(z) {
+  lit <- scope_lit(z)
+  dat <- scope_topk[[z]]
+  data.frame(zone = z, feature = union(lit, dat),
+             in_lit = union(lit, dat) %in% lit,
+             in_data = union(lit, dat) %in% dat)
+})) |>
   mutate(category = case_when(in_lit & in_data ~ "both",
                               in_lit ~ "literature only",
                               TRUE ~ "data-driven only"))
@@ -743,7 +763,8 @@ fig_overlap <- ggplot(overlap_df, aes(scope_fac(zone), feature, fill = category)
                                "data-driven only" = "#CCBB44"), name = NULL) +
   labs(x = NULL, y = NULL,
        title = "Band membership: literature vs data-driven",
-       subtitle = "National: literature union vs selected set. Zones: zone list vs zone top-k.") +
+       subtitle = sprintf("Literature list (national: union) vs top-%d by importance in each scope.",
+                          AUDIT_CONFIG$top_k)) +
   theme_pub() + theme(panel.grid = element_blank(), legend.position = "bottom")
 save_both(fig_overlap, file.path(plot_dir, "feature_overlap_heatmap.png"), 7.5, 8)
 
@@ -751,11 +772,15 @@ save_both(fig_overlap, file.path(plot_dir, "feature_overlap_heatmap.png"), 7.5, 
 # DONE
 # ================================================================
 
+main_row <- set_summary[set_summary$config == main_name, ]
 elapsed <- difftime(Sys.time(), start_time, units = "mins")
 cat("\n================================================================\n")
 cat(sprintf("Feature audit complete in %.1f min\n", as.numeric(elapsed)))
 cat("================================================================\n")
-cat(sprintf("Selected set (%s): %s\n", sel_name, paste(final_set, collapse = ", ")))
-cat(sprintf("Nested CV accuracy of this procedure: %.3f\n",
+cat(sprintf("Set used by 10 (%s, %d bands): acc %.3f (95%% CI %.3f-%.3f), mining F1 %.3f\n",
+            main_name, main_row$n_bands, main_row$mean_accuracy,
+            main_row$ci95_lower, main_row$ci95_upper, main_row$mean_mining_f1))
+cat(sprintf("Benchmark subset (%s): %s\n", sel_name, paste(final_set, collapse = ", ")))
+cat(sprintf("Nested CV accuracy of the selection procedure: %.3f\n",
             set_summary$mean_accuracy[set_summary$config == paste0("nested_", sel_name)]))
 cat("Next: 10_Training_Prediction.R\n")

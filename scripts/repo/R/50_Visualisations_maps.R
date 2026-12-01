@@ -13,11 +13,14 @@
 #   C. fig_methods_panel.png          (a) national CV folds, (b) variogram
 #                                     behind the CV buffer
 #   D. fig_aoa.png                    Area of applicability, national model
-#   E. fig_constraint_vs_gold.png     Yearly mining area: constrained
-#                                     vs unconstrained, LBMA gold price,
+#   E. fig_constraint_vs_gold.png     Yearly mining area: transition-
+#                                     constrained (HMM, 20) vs unconstrained
+#                                     (raw maps of 10), LBMA gold price,
 #                                     Landsat sensor changes (dotted)
-#   F. fig_det_vs_prob.png            Deterministic (P2) vs probabilistic
-#                                     (P3 mean, +/- 1 SD, 95% interval)
+#   F. fig_det_vs_prob.png            Most likely path (annual footprint
+#                                     maps, 20) vs expected area with the
+#                                     forest uncertainty (30: +/- 1 SD,
+#                                     95% CI) and the data-gap bounds
 #   G. fig_study_area.png             Study area overview: terrain backdrop
 #                                     (elevation tint + hillshade), districts,
 #                                     lakes, main rivers, mining polygons,
@@ -36,6 +39,12 @@
 # Speed: the national model and its training data are loaded only when
 # C or D is switched on in RUN below.
 #
+# v8: constrained series = HMM of 20 (prediction_{yr}_hmm.tif,
+# hmm_area_by_year.csv); uncertainty = 30 (hmm_area_uncertainty_by_year.csv);
+# onset map (B) = 20's onset quantiles inside the polygons. A/H show the
+# HMM classes of 20 on its domain (polygon bounding box + buffer, inside
+# AND outside the polygons) and the raw classes of 10 beyond the domain.
+# All areas in E/F are inside the polygons.
 # v7: A/H colour scheme with study-footprint masking (zero-reflectance
 # cells outside the composites are no longer classed as water); G with
 # terrain backdrop and Natural Earth Africa rivers; section switches.
@@ -251,19 +260,18 @@ p3_dir <- PATHS$out_uncertainty
 
 comp_2019_path <- file.path(PATHS$composite_dir, "Mining_Composite_2019.tif")
 comp_2000_path <- file.path(PATHS$composite_dir, "Mining_Composite_2000.tif")
-pred_2019_path <- file.path(p2_dir, "predictions", "prediction_2019_shrinking.tif")
-pred_2000_path <- file.path(p2_dir, "predictions", "prediction_2000_shrinking.tif")
-if (!file.exists(pred_2019_path))
-  pred_2019_path <- file.path(PATHS$national_predictions, "prediction_2019.tif")
-if (!file.exists(pred_2000_path))
-  pred_2000_path <- file.path(PATHS$national_predictions, "prediction_2000.tif")
+# Constrained maps of 20 (HMM, most likely path; polygon bounding box,
+# NA outside the polygons) and raw maps of 10 (whole country)
+hmm_path_for <- function(year)
+  file.path(p2_dir, "predictions", sprintf("prediction_%d_hmm.tif", year))
+raw_path_for <- function(year)
+  file.path(PATHS$national_predictions, sprintf("prediction_%d.tif", year))
 
 assert_utm30n(comp_2019_path, "composite_2019")
 assert_utm30n(comp_2000_path, "composite_2000")
-assert_utm30n(pred_2019_path, "prediction_2019")
-assert_utm30n(pred_2000_path, "prediction_2000")
-assert_utm30n(file.path(p3_dir, "predictions", "onset_median.tif"), "onset_median")
-assert_utm30n(file.path(p3_dir, "predictions", "onset_iqr.tif"),    "onset_iqr")
+assert_utm30n(hmm_path_for(2019), "prediction_2019_hmm")
+assert_utm30n(raw_path_for(2019), "prediction_2019 (raw)")
+assert_utm30n(file.path(p2_dir, "predictions", "onset_q50.tif"), "onset_q50 (20)")
 
 read_and_warp <- function(path, label, target_crs = GHANA_CRS) {
   if (!file.exists(path)) {
@@ -292,11 +300,19 @@ ghana_outline <- if (!is.null(ghana_v))
 # ----------------------------------------------------------------
 # Raster helpers for A and H
 # ----------------------------------------------------------------
-pred_path_for <- function(year) {
-  p <- file.path(p2_dir, "predictions", sprintf("prediction_%d_shrinking.tif", year))
-  if (!file.exists(p))
-    p <- file.path(PATHS$national_predictions, sprintf("prediction_%d.tif", year))
-  p
+# Class map for a view window. series = "hmm": constrained classes of 20
+# on its domain (inside and outside the polygons), raw classes of 10
+# beyond the domain; series = "raw": raw classes of 10 only. Both grids
+# share the national origin, so the HMM crop only needs extending.
+pred_path_for <- function(year) raw_path_for(year)
+read_pred <- function(year, bx, series = "hmm") {
+  raw <- crop(rast(raw_path_for(year)), bx)
+  if (series == "raw") return(raw)
+  hp  <- hmm_path_for(year)
+  if (!file.exists(hp)) return(raw)
+  h <- tryCatch(crop(rast(hp), bx), error = function(e) NULL)   # window outside bbox
+  if (is.null(h)) return(raw)
+  cover(align_to(crop(extend(h, raw), raw), raw), raw)
 }
 comp_path_for <- function(year) sprintf(NATIONAL_CONFIG$year_composite_fmt, year)
 
@@ -395,63 +411,63 @@ if (RUN[["C"]] || RUN[["D"]]) {
 # ================================================================
 # A. 4-PANEL OVERLAY
 # ================================================================
+# Sites and panel function for A
+SITES <- list(
+  tarkwa       = list(lon = -2.024863, lat = 5.329213,
+                      label = "Tarkwa  (industrial)"),
+  amansie_west = list(lon = -1.835355, lat = 6.366951,
+                      label = "Amansie West  (artisanal)")
+)
+ZOOM_HALF_M <- 25000
+
+draw_A <- function(site, year, series = "hmm", title = NULL) {
+  xy  <- to_utm_xy(site$lon, site$lat)
+  bx  <- ext(xy[1] - ZOOM_HALF_M, xy[1] + ZOOM_HALF_M,
+             xy[2] - ZOOM_HALF_M, xy[2] + ZOOM_HALF_M)
+  bsf <- bbox_sf(bx)
+  
+  rgb   <- read_rgb(year, bx)
+  valid <- valid_mask(rgb)
+  rgb   <- clamp(rgb, lower = 0, upper = 0.4, values = TRUE)
+  gray  <- mask(0.299 * rgb$RED + 0.587 * rgb$GREEN + 0.114 * rgb$BLUE, valid)
+  names(gray) <- "luminance"
+  qs   <- as.numeric(global(gray, fun = function(x)
+    quantile(x, c(0.02, 0.98), na.rm = TRUE))[1, ])
+  gray <- clamp(gray, qs[1], qs[2], values = TRUE)
+  
+  pred   <- align_to(read_pred(year, bx, series), gray)
+  study  <- align_to(valid_mask(read_rgb(2019, bx)), gray)   # composite footprint
+  inside <- inside_mask_for(pred, bsf) == 1
+  cls <- classify_cells(pred, inside, valid, study, veg_code = NA)
+  odf <- as.data.frame(cls, xy = TRUE, na.rm = TRUE)
+  names(odf)[3] <- "type"
+  odf$type <- factor(CLS_LEVELS[odf$type], levels = CLS_LEVELS)
+  
+  maus <- suppressWarnings(sf::st_intersection(mining_p, bsf))
+  
+  g <- ggplot()
+  g <- if (HAS_TIDYTERRA) g + tidyterra::geom_spatraster(data = gray) else
+    g + geom_raster(data = as.data.frame(gray, xy = TRUE, na.rm = TRUE),
+                    aes(x, y, fill = luminance))
+  g <- g + scale_fill_gradient(low = "black", high = "white", limits = qs,
+                               na.value = NA, guide = "none") +
+    ggnewscale::new_scale_fill()
+  if (nrow(odf))
+    g <- g + geom_raster(data = odf, aes(x, y, fill = type)) +
+    scale_fill_manual(values = CLS_COLS, drop = FALSE, guide = "none")
+  if (nrow(maus))
+    g <- g + geom_sf(data = maus, fill = scales::alpha("white", 0.18),
+                     colour = scales::alpha("white", 0.65), linewidth = 0.25)
+  xl <- c(xmin(bx), xmax(bx)); yl <- c(ymin(bx), ymax(bx))
+  g + map_furniture(dark = TRUE) + grat_scales(xl, yl) +
+    coord_sf(crs = GHANA_CRS, datum = sf::st_crs(4326),
+             xlim = xl, ylim = yl, expand = FALSE) +
+    labs(title = if (is.null(title)) sprintf("%s  -  %d", site$label, year) else title) +
+    theme_map_grid(dark = TRUE) + theme(legend.position = "none")
+}
+
 if (RUN[["A"]]) {
   cat("\n[A] 4-panel mining-overlay maps\n")
-  
-  SITES <- list(
-    tarkwa       = list(lon = -2.024863, lat = 5.329213,
-                        label = "Tarkwa  (industrial)"),
-    amansie_west = list(lon = -1.835355, lat = 6.366951,
-                        label = "Amansie West  (artisanal)")
-  )
-  ZOOM_HALF_M <- 25000
-  
-  draw_A <- function(site, year) {
-    xy  <- to_utm_xy(site$lon, site$lat)
-    bx  <- ext(xy[1] - ZOOM_HALF_M, xy[1] + ZOOM_HALF_M,
-               xy[2] - ZOOM_HALF_M, xy[2] + ZOOM_HALF_M)
-    bsf <- bbox_sf(bx)
-    
-    rgb   <- read_rgb(year, bx)
-    valid <- valid_mask(rgb)
-    rgb   <- clamp(rgb, lower = 0, upper = 0.4, values = TRUE)
-    gray  <- mask(0.299 * rgb$RED + 0.587 * rgb$GREEN + 0.114 * rgb$BLUE, valid)
-    names(gray) <- "luminance"
-    qs   <- as.numeric(global(gray, fun = function(x)
-      quantile(x, c(0.02, 0.98), na.rm = TRUE))[1, ])
-    gray <- clamp(gray, qs[1], qs[2], values = TRUE)
-    
-    pred   <- align_to(crop(rast(pred_path_for(year)), bx), gray)
-    study  <- align_to(valid_mask(read_rgb(2019, bx)), gray)   # composite footprint
-    inside <- inside_mask_for(pred, bsf) == 1
-    cls <- classify_cells(pred, inside, valid, study, veg_code = NA)
-    odf <- as.data.frame(cls, xy = TRUE, na.rm = TRUE)
-    names(odf)[3] <- "type"
-    odf$type <- factor(CLS_LEVELS[odf$type], levels = CLS_LEVELS)
-    
-    maus <- suppressWarnings(sf::st_intersection(mining_p, bsf))
-    
-    g <- ggplot()
-    g <- if (HAS_TIDYTERRA) g + tidyterra::geom_spatraster(data = gray) else
-      g + geom_raster(data = as.data.frame(gray, xy = TRUE, na.rm = TRUE),
-                      aes(x, y, fill = luminance))
-    g <- g + scale_fill_gradient(low = "black", high = "white", limits = qs,
-                                 na.value = NA, guide = "none") +
-      ggnewscale::new_scale_fill()
-    if (nrow(odf))
-      g <- g + geom_raster(data = odf, aes(x, y, fill = type)) +
-      scale_fill_manual(values = CLS_COLS, drop = FALSE, guide = "none")
-    if (nrow(maus))
-      g <- g + geom_sf(data = maus, fill = scales::alpha("white", 0.18),
-                       colour = scales::alpha("white", 0.65), linewidth = 0.25)
-    xl <- c(xmin(bx), xmax(bx)); yl <- c(ymin(bx), ymax(bx))
-    g + map_furniture(dark = TRUE) + grat_scales(xl, yl) +
-      coord_sf(crs = GHANA_CRS, datum = sf::st_crs(4326),
-               xlim = xl, ylim = yl, expand = FALSE) +
-      labs(title = sprintf("%s  -  %d", site$label, year)) +
-      theme_map_grid(dark = TRUE) + theme(legend.position = "none")
-  }
-  
   pa <- list()
   for (s in names(SITES)) for (yr in c(2000, 2019)) {
     cat(sprintf("  building %s_%d\n", s, yr))
@@ -470,21 +486,32 @@ if (RUN[["A"]]) {
 # ================================================================
 # B. ONSET MAP
 # ================================================================
-onset_median_path <- file.path(p3_dir, "predictions", "onset_median.tif")
-onset_iqr_path    <- file.path(p3_dir, "predictions", "onset_iqr.tif")
+# Onset from the HMM of 20: median onset (q50) of the posterior onset
+# distribution; contours = width of the 80% onset interval (q90 - q10,
+# years). Pixels shown only where P(ever disturbed) >= ONSET_MIN_FRAC.
+onset_median_path <- file.path(p2_dir, "predictions", "onset_q50.tif")
+onset_q10_path    <- file.path(p2_dir, "predictions", "onset_q10.tif")
+onset_q90_path    <- file.path(p2_dir, "predictions", "onset_q90.tif")
+onset_pever_path  <- file.path(p2_dir, "predictions", "onset_p_ever.tif")
 
 if (RUN[["B"]]) {
-  cat("\n[B] Onset map\n")
-  if (file.exists(onset_median_path) && file.exists(onset_iqr_path)) {
-    
+  cat("\n[B] Onset map (HMM, 20)\n")
+  if (all(file.exists(c(onset_median_path, onset_q10_path, onset_q90_path)))) {
+
     onset_med <- rast(onset_median_path)
-    onset_iqr <- rast(onset_iqr_path)
-    frac_path <- file.path(p3_dir, "predictions", "onset_frac_disturbed.tif")
-    ONSET_MIN_FRAC <- 0.5
-    if (file.exists(frac_path)) {
-      frac <- rast(frac_path)
-      onset_med <- mask(onset_med, frac >= ONSET_MIN_FRAC, maskvalues = c(0, NA))
-      onset_iqr <- mask(onset_iqr, frac >= ONSET_MIN_FRAC, maskvalues = c(0, NA))
+    onset_iqr <- rast(onset_q90_path) - rast(onset_q10_path)   # 80% onset interval (yr)
+    ONSET_MIN_FRAC <- 0.5          # P(ever disturbed); the raster is in percent
+    B_POLYGONS_ONLY <- TRUE        # 20 decodes the whole domain; show the polygons
+    if (file.exists(onset_pever_path)) {
+      keep <- rast(onset_pever_path) >= 100 * ONSET_MIN_FRAC
+      onset_med <- mask(onset_med, keep, maskvalues = c(0, NA))
+      onset_iqr <- mask(onset_iqr, keep, maskvalues = c(0, NA))
+    }
+    pm_path <- file.path(p2_dir, "predictions", "mining_polygon_mask.tif")
+    if (B_POLYGONS_ONLY && file.exists(pm_path)) {
+      pmask <- rast(pm_path)
+      onset_med <- mask(onset_med, pmask, maskvalues = c(0, NA))
+      onset_iqr <- mask(onset_iqr, pmask, maskvalues = c(0, NA))
     }
     
     agg_fac <- max(1, floor(min(nrow(onset_med), ncol(onset_med)) / 1500))
@@ -583,7 +610,7 @@ if (RUN[["B"]]) {
         ) +
         tidyterra::geom_spatraster_contour(
           data = onset_iqr_c,
-          breaks = c(2.5, 5, 10),
+          breaks = c(2.5, 5, 10),          # q90 - q10 (years)
           colour = "white", alpha = 0.85, linewidth = 0.4
         )
     } else {
@@ -917,11 +944,19 @@ if (RUN[["D"]]) {
 
 # ================================================================
 # E. CONSTRAINT VS UNCONSTRAINED + GOLD PRICE + LANDSAT SENSORS
+# ----------------------------------------------------------------
+# Disturbed (Mining + Water) area inside the polygons per year:
+#   unconstrained = raw yearly maps of 10 (argmax per year)
+#   constrained   = HMM of 20 (E_CONSTRAINED_COL of hmm_area_by_year.csv)
+# Both come from the same polygon pixels in 20, so no raster pass here.
 # ================================================================
 if (RUN[["E"]]) {
-  cat("\n[E] Constraint vs unconstrained + gold price (inside polygons)\n")
+  cat("\n[E] Constrained (HMM) vs unconstrained + gold price (inside polygons)\n")
   
   E_BASE <- 16
+  # "hmm_expected_ha"    expected area (sum of P(disturbed)) = main number
+  # "hmm_most_likely_ha" area of the annual footprint maps (most likely path)
+  E_CONSTRAINED_COL <- "hmm_expected_ha"
   
   # Landsat sensor changes that affect the annual composites. Dotted
   # vertical line at the composite year, label next to it near the top.
@@ -933,55 +968,18 @@ if (RUN[["E"]]) {
     label = c("L7 SLC-off", "L5 TM ends", "L8 OLI")
   )
   
-  if (is.null(mining_p)) {
-    cat("  Skipped: mining_polygons not available; cannot restrict.\n")
+  hmm_csv <- file.path(p2_dir, "statistics", "hmm_area_by_year.csv")
+  if (!file.exists(hmm_csv)) {
+    cat("  Skipped: run 20 first (", hmm_csv, ")\n", sep = "")
   } else {
-    
-    area_csv <- file.path(cache_dir, "yearly_mining_area_inside.csv")
-    years_to_check <- PREDICT_CONFIG$predict_years
-    
-    e_inputs <- c(file.path(PATHS$national_predictions, sprintf("prediction_%d.tif", years_to_check)),
-                  file.path(p2_dir, "predictions",
-                            sprintf("prediction_%d_shrinking.tif", years_to_check)))
-    if (!cache_fresh(area_csv, e_inputs)) {
-      cat("  computing yearly mining area inside polygons (cached on first run)\n")
-      
-      ref <- rast(pred_path_for(years_to_check[1]))
-      inside_ref <- rasterize_polygons(mining_p, ref) == 1L
-      cat(sprintf("  polygon mask: %d cells inside\n",
-                  as.integer(global(inside_ref, "sum", na.rm = TRUE)[1, 1])))
-      
-      rows <- list()
-      for (yr in years_to_check) {
-        for (strat in c("unconstrained", "shrinking")) {
-          path <- if (strat == "unconstrained")
-            file.path(PATHS$national_predictions, sprintf("prediction_%d.tif", yr))
-          else
-            file.path(p2_dir, "predictions",
-                      sprintf("prediction_%d_shrinking.tif", yr))
-          if (!file.exists(path)) {
-            cat(sprintf("    [skip] %d / %s : missing\n", yr, strat)); next
-          }
-          r <- rast(path)
-          mining_inside <- (r == 2L | r == 1L) & inside_ref   # Mining + Water
-          n_mining <- as.numeric(global(mining_inside, "sum", na.rm = TRUE)[1, 1])
-          cell_ha  <- as.numeric(global(cellSize(r, unit = "ha"),
-                                        "mean", na.rm = TRUE)[1, 1])
-          rows[[paste(yr, strat)]] <- data.frame(
-            year = yr, strategy = strat,
-            n_pixels_inside = n_mining,
-            area_ha_inside  = n_mining * cell_ha)
-          cat(sprintf("    %d  %-13s  %10.0f ha (inside polygons)\n",
-                      yr, strat, n_mining * cell_ha))
-        }
-      }
-      area_df <- do.call(rbind, rows)
-      write.csv(area_df, area_csv, row.names = FALSE)
-      cat(sprintf("  cached -> %s\n", area_csv))
-    } else {
-      area_df <- read.csv(area_csv)
-      cat(sprintf("  loaded cache: %s (%d rows)\n", area_csv, nrow(area_df)))
-    }
+    h <- read.csv(hmm_csv)
+    area_df <- rbind(
+      data.frame(year = h$year, strategy = "unconstrained", area_ha_inside = h$raw_maps_ha),
+      data.frame(year = h$year, strategy = "constrained",
+                 area_ha_inside = h[[E_CONSTRAINED_COL]]))
+    area_df$strategy <- factor(area_df$strategy, levels = c("unconstrained", "constrained"))
+    print(tidyr::pivot_wider(area_df, names_from = strategy,
+                             values_from = area_ha_inside), digits = 6)
     
     # LBMA gold AM annual averages, USD/oz (rounded)
     gold_df <- data.frame(
@@ -998,10 +996,10 @@ if (RUN[["E"]]) {
     ratio <- max(area_df$area_ha_inside, na.rm = TRUE) /
       max(gold_df$gold_usd_oz, na.rm = TRUE)
     
-    strat_labels <- c(unconstrained = "Unconstrained (P1)",
-                      shrinking     = "Transition-constrained (P2)")
-    strat_cols   <- c(unconstrained = "#56B4E9", shrinking = "#D55E00")
-    strat_lty    <- c(unconstrained = "22",      shrinking = "solid")
+    strat_labels <- c(unconstrained = "Unconstrained (yearly maps)",
+                      constrained   = "Transition-constrained (HMM)")
+    strat_cols   <- c(unconstrained = "#56B4E9", constrained = "#D55E00")
+    strat_lty    <- c(unconstrained = "22",      constrained = "solid")
     
     fig_E <- ggplot() +
       # sensor changes (drawn first so the series sit on top)
@@ -1045,68 +1043,98 @@ if (RUN[["E"]]) {
         axis.ticks.y.right = element_line(colour = "#B8860B")
       )
     
-    ggsave(file.path(out_fig, "fig_constraint_vs_gold.png"),
-           fig_E, width = 10, height = 5.6, dpi = 500, bg = "white")
-    cat(sprintf("  -> %s\n", file.path(out_fig, "fig_constraint_vs_gold.png")))
+    e_png <- file.path(out_fig, "fig_constraint_vs_gold.png")
+    ggsave(e_png, fig_E, width = 10, height = 5.6, dpi = 500, bg = "white")
+    ggsave(sub("\\.png$", ".pdf", e_png), fig_E, width = 10, height = 5.6, bg = "white",
+           device = if (capabilities("cairo")) grDevices::cairo_pdf else grDevices::pdf)
+    cat(sprintf("  -> %s (+ .pdf)\n", e_png))
   }
 }
 
 # ================================================================
 # F. DETERMINISTIC VS PROBABILISTIC
+# ----------------------------------------------------------------
+#   most likely path  = area of the annual footprint maps (20, Viterbi)
+#   expected area     = mean over the 5 forests, each through the HMM (30)
+#     dark band       = +/- 1 SD (between forests + within pixels)
+#     light band      = 95% CI
+#   data-gap bounds   = years without observations scored as all
+#                       undisturbed / all disturbed (30); dotted
+#   F_SHOW_CORRECTED  = add the misclassification-corrected curve (25)
 # ================================================================
 if (RUN[["F"]]) {
-  cat("\n[F] Deterministic vs probabilistic (Mining + Water inside polygons)\n")
+  cat("\n[F] Deterministic vs probabilistic (HMM, Mining + Water inside polygons)\n")
   
   F_BASE <- 15
+  F_SHOW_CORRECTED <- FALSE
   
-  stoch_csv <- file.path(p3_dir, "statistics", "mining_area_in_polygons_stochastic.csv")
-  if (!file.exists(stoch_csv)) {
-    cat("  Skipped: run 30 first (", stoch_csv, ")\n", sep = "")
+  unc_csv <- file.path(p3_dir, "statistics", "hmm_area_uncertainty_by_year.csv")
+  hmm_csv <- file.path(p2_dir, "statistics", "hmm_area_by_year.csv")
+  cor_csv <- file.path(p2_dir, "statistics", "corrected_area_by_year.csv")
+  if (!file.exists(unc_csv) || !file.exists(hmm_csv)) {
+    cat("  Skipped: run 20 and 30 first (", unc_csv, ")\n", sep = "")
   } else {
-    st <- read.csv(stoch_csv)
-    p2_csv <- file.path(PATHS$out_constrained, "statistics", "area_within_mining_polygons.csv")
-    if (file.exists(p2_csv)) {
-      p2 <- read.csv(p2_csv)
-      p2 <- p2[p2$stage == "shrinking" &
-                 p2$class %in% c(CLASS_IDS[["Water"]], CLASS_IDS[["Mining"]]), ]
-      det <- aggregate(area_ha_inside ~ year, data = p2, FUN = sum)
-      st$deterministic_constrained_ha <- det$area_ha_inside[match(st$year, det$year)]
+    un <- read.csv(unc_csv)
+    hm <- read.csv(hmm_csv)
+    un$most_likely_ha <- hm$hmm_most_likely_ha[match(un$year, hm$year)]
+    
+    lab_exp <- "Expected area, 5 forests (±1 SD, 95% CI)"
+    lab_ml  <- "Most likely path (annual footprint maps)"
+    lab_gap <- "Data-gap bounds"
+    lab_cor <- "Misclassification-corrected (95% CI)"
+    cols <- c(setNames("#0072B2", lab_exp), setNames("#D55E00", lab_ml),
+              setNames("grey45", lab_gap))
+    ltys <- c(setNames("solid", lab_exp), setNames("22", lab_ml),
+              setNames("dotted", lab_gap))
+    shps <- c(setNames(16, lab_exp), setNames(17, lab_ml), setNames(NA, lab_gap))
+    
+    gap_long <- rbind(
+      data.frame(year = un$year, bound = "lower", ha = un$gaps_as_undisturbed_ha),
+      data.frame(year = un$year, bound = "upper", ha = un$gaps_as_disturbed_ha))
+    
+    cor <- NULL
+    if (F_SHOW_CORRECTED && file.exists(cor_csv)) {
+      cor <- read.csv(cor_csv)
+      cols <- c(cols, setNames("#8F7AB8", lab_cor))
+      ltys <- c(ltys, setNames("solid", lab_cor))
+      shps <- c(shps, setNames(15, lab_cor))
     }
     
-    series <- list(
-      list(key = "argmax", lab = "Ensemble draws (argmax of a random member per year)",
-           col = "#0072B2", pre = "argmax_"),
-      list(key = "sample", lab = "Probability-weighted (class drawn from probabilities)",
-           col = "#8F7AB8", pre = ""))
-    series <- Filter(function(s) paste0(s$pre, "mean_ha") %in% names(st), series)
-    
-    long <- do.call(rbind, lapply(series, function(s) data.frame(
-      year = st$year, series = s$lab,
-      mean = st[[paste0(s$pre, "mean_ha")]], sd = st[[paste0(s$pre, "sd_ha")]],
-      lo95 = st[[paste0(s$pre, "pi95_lower_ha")]], hi95 = st[[paste0(s$pre, "pi95_upper_ha")]])))
-    lab_det <- "Deterministic (argmax of ensemble mean, constrained)"
-    cols <- c(setNames(vapply(series, `[[`, "", "col"), vapply(series, `[[`, "", "lab")),
-              setNames("#D55E00", lab_det))
-    
     fig_F <- ggplot() +
-      geom_ribbon(data = long, aes(year, ymin = lo95, ymax = hi95, fill = series),
-                  alpha = 0.18) +
-      geom_ribbon(data = long, aes(year, ymin = pmax(mean - sd, 0), ymax = mean + sd,
-                                   fill = series), alpha = 0.40) +
-      geom_line(data = long, aes(year, mean, colour = series), linewidth = 1.1) +
-      geom_point(data = long, aes(year, mean, colour = series), size = 2) +
-      geom_line(data = st, aes(year, deterministic_constrained_ha, colour = lab_det),
-                linewidth = 1.1, linetype = "22") +
-      geom_point(data = st, aes(year, deterministic_constrained_ha, colour = lab_det),
-                 shape = 17, size = 2.5) +
+      geom_ribbon(data = un, aes(year, ymin = ci95_lower_ha, ymax = ci95_upper_ha),
+                  fill = cols[[lab_exp]], alpha = 0.18) +
+      geom_ribbon(data = un, aes(year, ymin = pmax(expected_ha - sd_total_ha, 0),
+                                 ymax = expected_ha + sd_total_ha),
+                  fill = cols[[lab_exp]], alpha = 0.40)
+    if (!is.null(cor))
+      fig_F <- fig_F +
+      geom_ribbon(data = cor, aes(year, ymin = corrected_ci95_lower_ha,
+                                  ymax = corrected_ci95_upper_ha),
+                  fill = cols[[lab_cor]], alpha = 0.18) +
+      geom_line(data = cor, aes(year, corrected_ha, colour = lab_cor,
+                                linetype = lab_cor), linewidth = 1.0) +
+      geom_point(data = cor, aes(year, corrected_ha, colour = lab_cor,
+                                 shape = lab_cor), size = 2)
+    fig_F <- fig_F +
+      geom_line(data = gap_long, aes(year, ha, group = bound, colour = lab_gap,
+                                     linetype = lab_gap), linewidth = 0.8) +
+      geom_line(data = un, aes(year, expected_ha, colour = lab_exp, linetype = lab_exp),
+                linewidth = 1.1) +
+      geom_point(data = un, aes(year, expected_ha, colour = lab_exp, shape = lab_exp),
+                 size = 2) +
+      geom_line(data = un, aes(year, most_likely_ha, colour = lab_ml, linetype = lab_ml),
+                linewidth = 1.1) +
+      geom_point(data = un, aes(year, most_likely_ha, colour = lab_ml, shape = lab_ml),
+                 size = 2.5) +
       scale_colour_manual(values = cols, breaks = names(cols), name = NULL) +
-      scale_fill_manual(values = cols, guide = "none") +
+      scale_linetype_manual(values = ltys, breaks = names(cols), name = NULL) +
+      scale_shape_manual(values = shps, breaks = names(cols), name = NULL,
+                         na.translate = FALSE) +
       scale_y_continuous(name = "Mining and water area inside polygons (ha)",
                          labels = scales::label_comma(), limits = c(0, NA),
                          expand = expansion(mult = c(0, 0.04))) +
       scale_x_continuous(name = "Year", breaks = seq(2000, 2020, 2)) +
-      guides(colour = guide_legend(ncol = 1,
-                                   override.aes = list(linewidth = 1.6, size = 3.5))) +
+      guides(linetype = "none", shape = "none") +
       labs(title = NULL, subtitle = NULL, caption = NULL) +
       theme_pub(F_BASE) +
       theme(legend.position  = "bottom",
@@ -1114,12 +1142,19 @@ if (RUN[["F"]]) {
             legend.key.width = unit(1.8, "cm"),
             legend.key.height = unit(0.7, "cm"),
             axis.text        = element_text(size = F_BASE - 2))
+    # one legend: colour carries linetype and point shape per series
+    fig_F <- fig_F + guides(colour = guide_legend(
+      ncol = 1, override.aes = list(linetype = unname(ltys), shape = unname(shps),
+                                    linewidth = 1.6, size = 3.5)))
     
     f_png <- file.path(out_fig, "fig_det_vs_prob.png")
     ggsave(f_png, fig_F, width = 10, height = 6.5, dpi = 500, bg = "white")
     ggsave(sub("\\.png$", ".pdf", f_png), fig_F, width = 10, height = 6.5, bg = "white",
            device = if (capabilities("cairo")) grDevices::cairo_pdf else grDevices::pdf)
     cat(sprintf("  -> %s (+ .pdf)\n", f_png))
+    print(un[, c("year", "expected_ha", "ci95_lower_ha", "ci95_upper_ha",
+                 "most_likely_ha", "gaps_as_undisturbed_ha", "gaps_as_disturbed_ha")],
+          digits = 6, row.names = FALSE)
   }
 }
 
@@ -1321,7 +1356,7 @@ if (RUN[["H"]]) {
                xy[2] - SITE_HALF_M, xy[2] + SITE_HALF_M)
     bsf <- bbox_sf(bx)
     
-    pred   <- crop(rast(pred_path_for(year)), bx)
+    pred   <- read_pred(year, bx)
     study  <- align_to(valid_mask(read_rgb(2019, bx)), pred)   # composite footprint
     valid  <- align_to(valid_mask(read_rgb(year, bx)), pred)   # data in this year
     inside <- inside_mask_for(pred, bsf) == 1
@@ -1410,7 +1445,7 @@ if (RUN[["I"]]) {
   I_BUFFER_M <- 5000
   
   vpc_csv   <- file.path(cache_dir, "valid_pixel_count_by_zone_year.csv")
-  vpc_years <- PREDICT_CONFIG$predict_years
+  vpc_years <- PREDICT_CONFIG$report_years
   vpc_paths <- sprintf(NATIONAL_CONFIG$year_composite_fmt, vpc_years)
   keep      <- file.exists(vpc_paths)
   vpc_years <- vpc_years[keep]; vpc_paths <- vpc_paths[keep]

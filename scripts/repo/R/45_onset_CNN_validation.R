@@ -31,6 +31,8 @@
 #     the spec-quantile of a held-out background set scored in that year,
 #     which removes sensor/composite drift (Landsat 5/7 vs 8, SLC-off).
 #     The 2019-only threshold is kept as "fixed2019" for comparison.
+#   * RF-P2 = transition-constrained maps of 20 (HMM, prediction_{yr}_hmm.tif;
+#     domain = polygon bounding box + buffer). RF-P1 = raw yearly maps of 10.
 #   * Reference extent (MAX EXTENT) of each mine = RF-P2 2019 cells classed
 #     Mining or Water INSIDE the footprint (mining polygons ∩ clip).
 #     Vegetation inside the polygons is NOT counted. All area series are
@@ -115,7 +117,7 @@ CFG <- list(
   out_dir            = file.path(PATHS$out_validation, "cnn_rf_consistency"),
   train_composite    = file.path(PATHS$composite_dir, "Mining_Composite_2019_full.tif"),
   year_composite_fmt = file.path(PATHS$composite_dir, "Mining_Composite_%d.tif"),
-  years              = sort(PREDICT_CONFIG$predict_years, decreasing = TRUE),
+  years              = sort(PREDICT_CONFIG$report_years, decreasing = TRUE),
   reference_year     = PREDICT_CONFIG$base_year,
   
   # --- Industrial anchors ----------------------------------------------
@@ -813,7 +815,7 @@ qc_card <- if (file.exists(qc_path))
 anchors$zone <- assign_zone_from_latitude(anchors$lat)
 
 path_p2 <- function(yr) file.path(PATHS$out_constrained, "predictions",
-                                  sprintf("prediction_%d_shrinking.tif", yr))
+                                  sprintf("prediction_%d_hmm.tif", yr))
 path_p1 <- function(yr) file.path(PATHS$national_predictions,
                                   sprintf("prediction_%d.tif", yr))
 

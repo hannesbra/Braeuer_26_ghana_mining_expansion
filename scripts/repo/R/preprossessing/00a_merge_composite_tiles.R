@@ -29,7 +29,7 @@ input_dir  <- file.path(DATA_ROOT, "Ghana_Tifs", "A_UNMERGED")   # GEE tiles
 output_dir <- file.path(DATA_ROOT, "Ghana_Tifs", "B_MERGED")     # = PATHS$composite_dir
 
 # Years to process
-years_to_process <- c(2000:2019)
+years_to_process <- c(2000:2021)
 
 # Create output directories
 dirs_to_create <- c(output_dir, 

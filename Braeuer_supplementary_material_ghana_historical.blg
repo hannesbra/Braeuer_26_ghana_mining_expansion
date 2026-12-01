@@ -1,0 +1,58 @@
+This is BibTeX, Version 0.99e
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: Braeuer_supplementary_material_ghana_historical.aux
+Reallocating 'name_of_file' (item size: 1) to 8 items.
+The style file: apacite.bst
+Reallocating 'name_of_file' (item size: 1) to 11 items.
+Reallocating 'glb_str_end' (item size: 4) to 20 items.
+Reallocating 'glb_str_ptr' (item size: 4) to 20 items.
+Reallocating 'global_strs' (item size: 1) to 4000000 items.
+Reallocating 'singl_function' (item size: 4) to 100 items.
+Reallocating 'wiz_functions' (item size: 4) to 6000 items.
+Reallocating 'singl_function' (item size: 4) to 100 items.
+Reallocating 'singl_function' (item size: 4) to 100 items.
+Reallocating 'wiz_functions' (item size: 4) to 9000 items.
+Reallocating 'singl_function' (item size: 4) to 100 items.
+Database file #1: references.bib
+apacite.bst [2013/07/21 v6.03 APA bibliography style]
+You've used 28 entries,
+            6951 wiz_defined-function locations,
+            1500 strings with 18975 characters,
+and the built_in function-call counts, 66099 in all, are:
+= -- 7702
+> -- 646
+< -- 3551
++ -- 3762
+- -- 58
+* -- 4624
+:= -- 12798
+add.period$ -- 107
+call.type$ -- 28
+change.case$ -- 518
+chr.to.int$ -- 0
+cite$ -- 56
+duplicate$ -- 1933
+empty$ -- 2356
+format.name$ -- 1150
+if$ -- 11800
+int.to.chr$ -- 0
+int.to.str$ -- 84
+missing$ -- 0
+newline$ -- 795
+num.names$ -- 224
+pop$ -- 968
+preamble$ -- 1
+purify$ -- 154
+quote$ -- 0
+skip$ -- 3701
+stack$ -- 0
+substring$ -- 4106
+swap$ -- 1118
+text.length$ -- 142
+text.prefix$ -- 0
+top$ -- 1
+type$ -- 2240
+warning$ -- 0
+while$ -- 430
+width$ -- 0
+write$ -- 1046

@@ -33,7 +33,7 @@ start_time <- Sys.time()
 # 0. CONFIG
 # ================================================================
 # Thresholds chosen from a first pass over Ghana 2000–2019 composites.
-# If my scorecard ends up flagging more than ~30% of zone-years, relax thresholds or accept early Landsat 7 era 2000–2003 poorer quality
+# If the scorecard ends up flagging more than ~30% of zone-years, relax thresholds or accept early Landsat 7 era 2000–2003 poorer quality
 
 QC_CONFIG <- list(
   n_sample_pixels = 15000,        # stratified sample per run
@@ -89,6 +89,15 @@ zone_raster <- ifel(y_coords >= north_b, 1L,
 names(zone_raster) <- "zone"
 rm(y_coords); gc(verbose = FALSE)
 
+# Sample only inside the data footprint of the reference composite. The
+# composite rectangle extends well beyond the exported area (most of the
+# northern zone has no data in ANY year), so sampling the whole rectangle
+# made "NA coverage" a constant 76-99% that measured the export footprint,
+# not data gaps, and pushed every zone-year to CAUTION/SUSPECT. NA coverage
+# is now the share of the reference footprint without data in a given year.
+footprint   <- !is.na(ref[["NIR"]])
+zone_raster <- mask(zone_raster, footprint, maskvalues = FALSE)
+
 zone_id_to_key <- c("1" = "northern_savannah",
                     "2" = "forest_transition",
                     "3" = "coastal")
@@ -119,7 +128,7 @@ sample_zone_keys <- zone_id_to_key[as.character(sample_zones)]
 
 cat("\n[2/4] Extracting per-band statistics across years\n")
 
-YEARS <- PREDICT_CONFIG$predict_years
+YEARS <- PREDICT_CONFIG$report_years
 
 # Helper: per-zone summary of a single band
 summarise_band_by_zone <- function(values, zones, year, band) {

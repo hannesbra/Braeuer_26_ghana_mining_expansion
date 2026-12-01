@@ -4,11 +4,12 @@
 # Produces the per-district appendix tables (A3-A7):
 #   * area measured WITHIN the mining polygons (Maus layer)
 #   * "mining area" = Mining + Water class pixels combined
-#   * BOTH unconstrained (P1) and constrained (P2 "shrinking") series
+#   * BOTH unconstrained (10, raw yearly maps) and constrained series
+#     (20: annual footprint maps of the transition-constrained HMM)
 #   * annual change (on constrained) + per-district z-score of change
 #
 # Inputs  : PATHS$out_unconstrained/predictions/prediction_{year}.tif
-#           PATHS$out_constrained/predictions/prediction_{year}_shrinking.tif
+#           PATHS$out_constrained/predictions/prediction_{year}_hmm.tif
 #           PATHS$mining_polygons, PATHS$ghana_districts
 # Outputs : <stat_dir>/district_mining_within_polygons.csv  (all districts, both series)
 #           <tab_dir>/table_appendix_<district>.tex          (one per selected district)
@@ -24,7 +25,7 @@ suppressPackageStartupMessages({
 # ---- Config ---------------------------------------------------
 DISTURBANCE_CLASSES <- c(CLASS_IDS[["Mining"]], CLASS_IDS[["Water"]])  # = c(2, 1)
 Z_THRESHOLD         <- 1.5     # bold annual-change z-scores above this
-years               <- PREDICT_CONFIG$predict_years
+years               <- PREDICT_CONFIG$report_years
 
 # Districts to tabulate: label = regex matched against ADMIN_NAME
 DISTRICTS_FOR_TABLES <- c(
@@ -42,15 +43,22 @@ tab_dir  <- results_tab_dir()    # P5_RESULTS/tables
 path_unconstr <- function(yr)
   file.path(PATHS$national_predictions, sprintf("prediction_%d.tif", yr))
 path_constr <- function(yr)
-  file.path(PATHS$out_constrained, "predictions", sprintf("prediction_%d_shrinking.tif", yr))
+  file.path(PATHS$out_constrained, "predictions", sprintf("prediction_%d_hmm.tif", yr))
 
 years <- years[file.exists(vapply(years, path_constr, character(1))) &
                  file.exists(vapply(years, path_unconstr, character(1)))]
 stopifnot(length(years) > 0)
 
 # ---- Reference grid, district id raster, polygon inside-mask --
+# Grid = domain of 20 (polygon bounding box + buffer, national origin).
+# Only cells inside the polygons are counted (inside_bool).
 ref     <- rast(path_constr(years[1]))
 cell_ha <- as.numeric(global(cellSize(ref, unit = "ha"), "mean", na.rm = TRUE)[1, 1])
+on_ref <- function(r) {
+  r <- crop(r, ref)
+  if (!compareGeom(r, ref, stopOnError = FALSE)) r <- resample(r, ref, method = "near")
+  r
+}
 
 districts <- st_read(PATHS$ghana_districts, quiet = TRUE) |>
   st_transform(terra::crs(ref))
@@ -63,7 +71,7 @@ inside_bool <- inside == 1L
 
 # ---- Disturbed (Mining+Water) area inside polygons, per district ----
 disturbed_ha_by_district <- function(path) {
-  r <- rast(path)
+  r <- on_ref(rast(path))
   dist_in <- (r %in% DISTURBANCE_CLASSES) & inside_bool
   z <- terra::zonal(dist_in, dist_r, fun = "sum", na.rm = TRUE)
   names(z) <- c("didx", "n")
@@ -128,7 +136,7 @@ for (i in seq_along(DISTRICTS_FOR_TABLES)) {
   
   tex <- c(
     "\\begin{table}[!ht]", "\\centering",
-    sprintf("\\caption{Estimated mining area within polygons, %s district, %d--%d. Mining area combines mining and water class pixels. Constrained estimate applies the transition rule. z-scores computed against district mean of annual change ($\\bar{x} = %d$ ha, $s = %d$ ha). Years with $z > %.1f$ in bold.}",
+    sprintf("\\caption{Estimated mining area within polygons, %s district, %d--%d. Mining area combines mining and water class pixels. Constrained estimate = annual footprint maps of the transition-constrained hidden Markov model (most likely path; no return to vegetation, onsets confirmed in 2 of the next 3 observed years). z-scores computed against district mean of annual change ($\\bar{x} = %d$ ha, $s = %d$ ha). Years with $z > %.1f$ in bold.}",
             full_name, min(d$year), max(d$year), xbar, ssd, Z_THRESHOLD),
     sprintf("\\label{tab:appendix_%s}", slug),
     "\\begin{tabular}{lrrrr}", "\\toprule",

@@ -238,7 +238,7 @@ Barenblitt, A.%
   in {{Ghana}}} {The large footprint of small-scale artisanal gold mining in
   {{Ghana}}}.{\BBCQ}
 \newblock
-\APACjournalVolNumPages{Science of Total Environment}{781}{}{1--10}.
+\APACjournalVolNumPages{Science of the Total Environment}{781}{}{1--10}.
 \PrintBackRefs{\CurrentBib}
 
 \bibitem [\protect \citeauthoryear {%
@@ -355,37 +355,6 @@ Buda, M.%
 \PrintBackRefs{\CurrentBib}
 
 \bibitem [\protect \citeauthoryear {%
-Chen%
-, Vaudour%
-, {Richer-de-Forges}%
-\BCBL {}\ \BBA {} Arrouays%
-}{%
-Chen%
-\ \protect \BOthers {.}}{%
-{\protect \APACyear {2025}}%
-}]{%
-chen2025Spectral}
-\APACinsertmetastar {%
-chen2025Spectral}%
-\begin{APACrefauthors}%
-Chen, Q.%
-, Vaudour, E.%
-, {Richer-de-Forges}, A\BPBI C.%
-\BCBL {}\ \BBA {} Arrouays, D.%
-\end{APACrefauthors}%
-\unskip\
-\newblock
-\APACrefYearMonthDay{2025}{}{}.
-\newblock
-{\BBOQ}\APACrefatitle {Spectral Indices in Remote Sensing of Soil: Definition,
-  Popularity, and Issues. {{A}} Critical Overview} {Spectral indices in remote
-  sensing of soil: Definition, popularity, and issues. {{A}} critical
-  overview}.{\BBCQ}
-\newblock
-\APACjournalVolNumPages{Remote Sensing of Environment}{329}{}{1--32}.
-\PrintBackRefs{\CurrentBib}
-
-\bibitem [\protect \citeauthoryear {%
 Duckham%
 , Sun%
 \BCBL {}\ \BBA {} Worboys%
@@ -407,73 +376,9 @@ Duckham, M.%
 \APACrefYear{2024}.
 \newblock
 \APACrefbtitle {{{GIS}}: {{A Computing Perspective}}} {{{GIS}}: {{A Computing
-  Perspective}}}\ (\PrintOrdinal{Third Edition}\ \BEd).
+  Perspective}}}\ (\PrintOrdinal{3rd}\ \BEd).
 \newblock
 \APACaddressPublisher{London}{CRC Press}.
-\PrintBackRefs{\CurrentBib}
-
-\bibitem [\protect \citeauthoryear {%
-Farr%
-\ \protect \BOthers {.}}{%
-Farr%
-\ \protect \BOthers {.}}{%
-{\protect \APACyear {2007}}%
-}]{%
-farr2007Shuttle}
-\APACinsertmetastar {%
-farr2007Shuttle}%
-\begin{APACrefauthors}%
-Farr, T\BPBI G.%
-, Rosen, P\BPBI A.%
-, Caro, E.%
-, Crippen, R.%
-, Duren, R.%
-, Hensley, S.%
-\BDBL {}Alsdorf, D.%
-\end{APACrefauthors}%
-\unskip\
-\newblock
-\APACrefYearMonthDay{2007}{{\APACmonth{06}}}{}.
-\newblock
-{\BBOQ}\APACrefatitle {The {{Shuttle Radar Topography Mission}}} {The {{Shuttle
-  Radar Topography Mission}}}.{\BBCQ}
-\newblock
-\APACjournalVolNumPages{Reviews of Geophysics}{45}{2}{2005RG000183}.
-\newblock
-\begin{APACrefDOI} \doi{10.1029/2005RG000183} \end{APACrefDOI}
-\PrintBackRefs{\CurrentBib}
-
-\bibitem [\protect \citeauthoryear {%
-Feyisa%
-, Meilby%
-, Fensholt%
-\BCBL {}\ \BBA {} Proud%
-}{%
-Feyisa%
-\ \protect \BOthers {.}}{%
-{\protect \APACyear {2014}}%
-}]{%
-feyisa2014Automated}
-\APACinsertmetastar {%
-feyisa2014Automated}%
-\begin{APACrefauthors}%
-Feyisa, G\BPBI L.%
-, Meilby, H.%
-, Fensholt, R.%
-\BCBL {}\ \BBA {} Proud, S\BPBI R.%
-\end{APACrefauthors}%
-\unskip\
-\newblock
-\APACrefYearMonthDay{2014}{{\APACmonth{01}}}{}.
-\newblock
-{\BBOQ}\APACrefatitle {Automated {{Water Extraction Index}}: {{A}} New
-  Technique for Surface Water Mapping Using {{Landsat}} Imagery} {Automated
-  {{Water Extraction Index}}: {{A}} new technique for surface water mapping
-  using {{Landsat}} imagery}.{\BBCQ}
-\newblock
-\APACjournalVolNumPages{Remote Sensing of Environment}{140}{}{23--35}.
-\newblock
-\begin{APACrefDOI} \doi{10.1016/j.rse.2013.08.029} \end{APACrefDOI}
 \PrintBackRefs{\CurrentBib}
 
 \bibitem [\protect \citeauthoryear {%
@@ -572,17 +477,17 @@ Gallwey, J.%
 \PrintBackRefs{\CurrentBib}
 
 \bibitem [\protect \citeauthoryear {%
-Ghana Minerals~Commission%
+{Ghana Minerals Commission}%
 }{%
-Ghana Minerals~Commission%
+{Ghana Minerals Commission}%
 }{%
 {\protect \APACyear {2026}}%
 {\protect \APACexlab {{\protect \BCnt {1}}}}}]{%
-Industrystatistics}
+ghanamineralscommission2026Industrystatistics}
 \APACinsertmetastar {%
-Industrystatistics}%
+ghanamineralscommission2026Industrystatistics}%
 \begin{APACrefauthors}%
-Ghana Minerals~Commission, T.%
+{Ghana Minerals Commission}.%
 \end{APACrefauthors}%
 \unskip\
 \newblock
@@ -592,17 +497,17 @@ Ghana Minerals~Commission, T.%
 \PrintBackRefs{\CurrentBib}
 
 \bibitem [\protect \citeauthoryear {%
-Ghana Minerals~Commission%
+{Ghana Minerals Commission}%
 }{%
-Ghana Minerals~Commission%
+{Ghana Minerals Commission}%
 }{%
 {\protect \APACyear {2026}}%
 {\protect \APACexlab {{\protect \BCnt {2}}}}}]{%
-Operating}
+ghanamineralscommission2026Operating}
 \APACinsertmetastar {%
-Operating}%
+ghanamineralscommission2026Operating}%
 \begin{APACrefauthors}%
-Ghana Minerals~Commission, T.%
+{Ghana Minerals Commission}.%
 \end{APACrefauthors}%
 \unskip\
 \newblock
@@ -672,32 +577,29 @@ Gorelick, N.%
 \PrintBackRefs{\CurrentBib}
 
 \bibitem [\protect \citeauthoryear {%
-Haralick%
-, Shanmugam%
-\BCBL {}\ \BBA {} Dinstein%
+Hilson%
 }{%
-Haralick%
-\ \protect \BOthers {.}}{%
-{\protect \APACyear {1973}}%
+Hilson%
+}{%
+{\protect \APACyear {2009}}%
 }]{%
-haralick1973Textural}
+hilson2009Smallscale}
 \APACinsertmetastar {%
-haralick1973Textural}%
+hilson2009Smallscale}%
 \begin{APACrefauthors}%
-Haralick, R\BPBI M.%
-, Shanmugam, K.%
-\BCBL {}\ \BBA {} Dinstein, I.%
+Hilson, G.%
 \end{APACrefauthors}%
 \unskip\
 \newblock
-\APACrefYearMonthDay{1973}{{\APACmonth{11}}}{}.
+\APACrefYearMonthDay{2009}{{\APACmonth{03}}}{}.
 \newblock
-{\BBOQ}\APACrefatitle {Textural {{Features}} for {{Image Classification}}}
-  {Textural {{Features}} for {{Image Classification}}}.{\BBCQ}
+{\BBOQ}\APACrefatitle {Small-Scale Mining, Poverty and Economic Development in
+  Sub-{{Saharan Africa}}: {{An}} Overview} {Small-scale mining, poverty and
+  economic development in sub-{{Saharan Africa}}: {{An}} overview}.{\BBCQ}
 \newblock
-\APACjournalVolNumPages{IEEE Trans. Syst., Man, Cybern.}{SMC-3}{6}{610--621}.
+\APACjournalVolNumPages{Resources Policy}{34}{1-2}{1--5}.
 \newblock
-\begin{APACrefDOI} \doi{10.1109/TSMC.1973.4309314} \end{APACrefDOI}
+\begin{APACrefDOI} \doi{10.1016/j.resourpol.2008.12.001} \end{APACrefDOI}
 \PrintBackRefs{\CurrentBib}
 
 \bibitem [\protect \citeauthoryear {%
@@ -729,97 +631,34 @@ Hilson, G.%
 \PrintBackRefs{\CurrentBib}
 
 \bibitem [\protect \citeauthoryear {%
-Hooker%
-, Mentch%
-\BCBL {}\ \BBA {} Zhou%
+Hilson%
+, Hilson%
+\BCBL {}\ \BBA {} {Adu-Darko}%
 }{%
-Hooker%
+Hilson%
 \ \protect \BOthers {.}}{%
-{\protect \APACyear {2021}}%
+{\protect \APACyear {2014}}%
 }]{%
-hooker2021Unrestricted}
+hilson2014Chinese}
 \APACinsertmetastar {%
-hooker2021Unrestricted}%
+hilson2014Chinese}%
 \begin{APACrefauthors}%
-Hooker, G.%
-, Mentch, L.%
-\BCBL {}\ \BBA {} Zhou, S.%
+Hilson, G.%
+, Hilson, A.%
+\BCBL {}\ \BBA {} {Adu-Darko}, E.%
 \end{APACrefauthors}%
 \unskip\
 \newblock
-\APACrefYearMonthDay{2021}{{\APACmonth{11}}}{}.
+\APACrefYearMonthDay{2014}{{\APACmonth{04}}}{}.
 \newblock
-{\BBOQ}\APACrefatitle {Unrestricted Permutation Forces Extrapolation: Variable
-  Importance Requires at Least One More Model, or There Is No Free Variable
-  Importance} {Unrestricted permutation forces extrapolation: Variable
-  importance requires at least one more model, or there is no free variable
-  importance}.{\BBCQ}
+{\BBOQ}\APACrefatitle {Chinese Participation in {{Ghana}}'s Informal Gold
+  Mining Economy: {{Drivers}}, Implications and Clarifications} {Chinese
+  participation in {{Ghana}}'s informal gold mining economy: {{Drivers}},
+  implications and clarifications}.{\BBCQ}
 \newblock
-\APACjournalVolNumPages{Stat Comput}{31}{6}{82}.
+\APACjournalVolNumPages{Journal of Rural Studies}{34}{}{292--303}.
 \newblock
-\begin{APACrefDOI} \doi{10.1007/s11222-021-10057-z} \end{APACrefDOI}
-\PrintBackRefs{\CurrentBib}
-
-\bibitem [\protect \citeauthoryear {%
-Ioffe%
-\ \BBA {} Szegedy%
-}{%
-Ioffe%
-\ \BBA {} Szegedy%
-}{%
-{\protect \APACyear {2015}}%
-}]{%
-ioffe2015Batch}
-\APACinsertmetastar {%
-ioffe2015Batch}%
-\begin{APACrefauthors}%
-Ioffe, S.%
-\BCBT {}\ \BBA {} Szegedy, C.%
-\end{APACrefauthors}%
-\unskip\
-\newblock
-\APACrefYearMonthDay{2015}{{\APACmonth{03}}}{}.
-\newblock
-\APACrefbtitle {Batch {{Normalization}}: {{Accelerating Deep Network Training}}
-  by {{Reducing Internal Covariate Shift}}} {Batch {{Normalization}}:
-  {{Accelerating Deep Network Training}} by {{Reducing Internal Covariate
-  Shift}}}\ (\BNUM\ arXiv:1502.03167).
-\newblock
-\APACaddressPublisher{}{arXiv}.
-\newblock
-\begin{APACrefDOI} \doi{10.48550/arXiv.1502.03167} \end{APACrefDOI}
-\PrintBackRefs{\CurrentBib}
-
-\bibitem [\protect \citeauthoryear {%
-Javed%
-\ \protect \BOthers {.}}{%
-Javed%
-\ \protect \BOthers {.}}{%
-{\protect \APACyear {2021}}%
-}]{%
-javed2021Review}
-\APACinsertmetastar {%
-javed2021Review}%
-\begin{APACrefauthors}%
-Javed, A.%
-, Cheng, Q.%
-, Peng, H.%
-, Altan, O.%
-, Li, Y.%
-, Ara, I.%
-\BDBL {}Saleem, N.%
-\end{APACrefauthors}%
-\unskip\
-\newblock
-\APACrefYearMonthDay{2021}{{\APACmonth{07}}}{}.
-\newblock
-{\BBOQ}\APACrefatitle {Review of {{Spectral Indices}} for {{Urban Remote
-  Sensing}}} {Review of {{Spectral Indices}} for {{Urban Remote
-  Sensing}}}.{\BBCQ}
-\newblock
-\APACjournalVolNumPages{photogramm eng remote sensing}{87}{7}{513--524}.
-\newblock
-\begin{APACrefDOI} \doi{10.14358/PERS.87.7.513} \end{APACrefDOI}
+\begin{APACrefDOI} \doi{10.1016/j.jrurstud.2014.03.001} \end{APACrefDOI}
 \PrintBackRefs{\CurrentBib}
 
 \bibitem [\protect \citeauthoryear {%
@@ -887,39 +726,6 @@ Knutsen, C\BPBI H.%
 \PrintBackRefs{\CurrentBib}
 
 \bibitem [\protect \citeauthoryear {%
-Koerting%
-\ \protect \BOthers {.}}{%
-Koerting%
-\ \protect \BOthers {.}}{%
-{\protect \APACyear {2024}}%
-}]{%
-koerting2024VNIRSWIR}
-\APACinsertmetastar {%
-koerting2024VNIRSWIR}%
-\begin{APACrefauthors}%
-Koerting, F.%
-, Asadzadeh, S.%
-, Hildebrand, J\BPBI C.%
-, Savinova, E.%
-, Kouzeli, E.%
-, Nikolakopoulos, K.%
-\BDBL {}Micklethwaite, S.%
-\end{APACrefauthors}%
-\unskip\
-\newblock
-\APACrefYearMonthDay{2024}{{\APACmonth{11}}}{}.
-\newblock
-{\BBOQ}\APACrefatitle {{{VNIR-SWIR Imaging Spectroscopy}} for {{Mining}}:
-  {{Insights}} for {{Hyperspectral Drone Applications}}} {{{VNIR-SWIR Imaging
-  Spectroscopy}} for {{Mining}}: {{Insights}} for {{Hyperspectral Drone
-  Applications}}}.{\BBCQ}
-\newblock
-\APACjournalVolNumPages{Mining}{4}{4}{1013--1057}.
-\newblock
-\begin{APACrefDOI} \doi{10.3390/mining4040057} \end{APACrefDOI}
-\PrintBackRefs{\CurrentBib}
-
-\bibitem [\protect \citeauthoryear {%
 Kumah%
 }{%
 Kumah%
@@ -947,62 +753,36 @@ Kumah, R.%
 \PrintBackRefs{\CurrentBib}
 
 \bibitem [\protect \citeauthoryear {%
-LeCun%
-, Bottou%
-, Bengio%
-\BCBL {}\ \BBA {} Haffner%
+Liu%
+, Song%
+, Lu%
+\BCBL {}\ \BBA {} Xia%
 }{%
-LeCun%
+Liu%
 \ \protect \BOthers {.}}{%
-{\protect \APACyear {1998}}%
+{\protect \APACyear {2021}}%
 }]{%
-lecun1998Gradientbased}
+liu2021SpatialTemporal}
 \APACinsertmetastar {%
-lecun1998Gradientbased}%
+liu2021SpatialTemporal}%
 \begin{APACrefauthors}%
-LeCun, Y.%
-, Bottou, L.%
-, Bengio, Y.%
-\BCBL {}\ \BBA {} Haffner, P.%
+Liu, C.%
+, Song, W.%
+, Lu, C.%
+\BCBL {}\ \BBA {} Xia, J.%
 \end{APACrefauthors}%
 \unskip\
 \newblock
-\APACrefYearMonthDay{1998}{}{}.
+\APACrefYearMonthDay{2021}{}{}.
 \newblock
-{\BBOQ}\APACrefatitle {Gradient-Based Learning Applied to Document
-  Recogniction} {Gradient-based learning applied to document
-  recogniction}.{\BBCQ}
+{\BBOQ}\APACrefatitle {Spatial-{{Temporal Hidden Markov Model}} for {{Land
+  Cover Classification Using Multitemporal Satellite Images}}}
+  {Spatial-{{Temporal Hidden Markov Model}} for {{Land Cover Classification
+  Using Multitemporal Satellite Images}}}.{\BBCQ}
 \newblock
-\APACjournalVolNumPages{Proc. IEEE}{86}{11}{}.
-\PrintBackRefs{\CurrentBib}
-
-\bibitem [\protect \citeauthoryear {%
-Lin%
-, Chen%
-\BCBL {}\ \BBA {} Yan%
-}{%
-Lin%
-\ \protect \BOthers {.}}{%
-{\protect \APACyear {2014}}%
-}]{%
-lin2014Network}
-\APACinsertmetastar {%
-lin2014Network}%
-\begin{APACrefauthors}%
-Lin, M.%
-, Chen, Q.%
-\BCBL {}\ \BBA {} Yan, S.%
-\end{APACrefauthors}%
-\unskip\
+\APACjournalVolNumPages{IEEE Access}{9}{}{76493--76502}.
 \newblock
-\APACrefYearMonthDay{2014}{{\APACmonth{03}}}{}.
-\newblock
-\APACrefbtitle {Network {{In Network}}} {Network {{In Network}}}\ (\BNUM\
-  arXiv:1312.4400).
-\newblock
-\APACaddressPublisher{}{arXiv}.
-\newblock
-\begin{APACrefDOI} \doi{10.48550/arXiv.1312.4400} \end{APACrefDOI}
+\begin{APACrefDOI} \doi{10.1109/ACCESS.2021.3080926} \end{APACrefDOI}
 \PrintBackRefs{\CurrentBib}
 
 \bibitem [\protect \citeauthoryear {%
@@ -1127,33 +907,6 @@ Maus, V.%
 \APACjournalVolNumPages{Sci Data}{7}{1}{289}.
 \newblock
 \begin{APACrefDOI} \doi{10.1038/s41597-020-00624-w} \end{APACrefDOI}
-\PrintBackRefs{\CurrentBib}
-
-\bibitem [\protect \citeauthoryear {%
-McNemar%
-}{%
-McNemar%
-}{%
-{\protect \APACyear {1947}}%
-}]{%
-mcnemar1947Note}
-\APACinsertmetastar {%
-mcnemar1947Note}%
-\begin{APACrefauthors}%
-McNemar, Q.%
-\end{APACrefauthors}%
-\unskip\
-\newblock
-\APACrefYearMonthDay{1947}{{\APACmonth{06}}}{}.
-\newblock
-{\BBOQ}\APACrefatitle {Note on the {{Sampling Error}} of the {{Difference
-  Between Correlated Proportions}} or {{Percentages}}} {Note on the {{Sampling
-  Error}} of the {{Difference Between Correlated Proportions}} or
-  {{Percentages}}}.{\BBCQ}
-\newblock
-\APACjournalVolNumPages{Psychometrika}{12}{2}{153--157}.
-\newblock
-\begin{APACrefDOI} \doi{10.1007/BF02295996} \end{APACrefDOI}
 \PrintBackRefs{\CurrentBib}
 
 \bibitem [\protect \citeauthoryear {%
@@ -1284,71 +1037,6 @@ Mensah, J\BPBI P.%
 \PrintBackRefs{\CurrentBib}
 
 \bibitem [\protect \citeauthoryear {%
-Meyer%
-\ \BBA {} Pebesma%
-}{%
-Meyer%
-\ \BBA {} Pebesma%
-}{%
-{\protect \APACyear {2021}}%
-}]{%
-meyer2021Predicting}
-\APACinsertmetastar {%
-meyer2021Predicting}%
-\begin{APACrefauthors}%
-Meyer, H.%
-\BCBT {}\ \BBA {} Pebesma, E.%
-\end{APACrefauthors}%
-\unskip\
-\newblock
-\APACrefYearMonthDay{2021}{{\APACmonth{09}}}{}.
-\newblock
-{\BBOQ}\APACrefatitle {Predicting into Unknown Space? {{Estimating}} the Area
-  of Applicability of Spatial Prediction Models} {Predicting into unknown
-  space? {{Estimating}} the area of applicability of spatial prediction
-  models}.{\BBCQ}
-\newblock
-\APACjournalVolNumPages{Methods Ecol Evol}{12}{9}{1620--1633}.
-\newblock
-\begin{APACrefDOI} \doi{10.1111/2041-210X.13650} \end{APACrefDOI}
-\PrintBackRefs{\CurrentBib}
-
-\bibitem [\protect \citeauthoryear {%
-Meyer%
-, Reudenbach%
-, Hengl%
-, Katurji%
-\BCBL {}\ \BBA {} Nauss%
-}{%
-Meyer%
-\ \protect \BOthers {.}}{%
-{\protect \APACyear {2018}}%
-}]{%
-meyer2018Improving}
-\APACinsertmetastar {%
-meyer2018Improving}%
-\begin{APACrefauthors}%
-Meyer, H.%
-, Reudenbach, C.%
-, Hengl, T.%
-, Katurji, M.%
-\BCBL {}\ \BBA {} Nauss, T.%
-\end{APACrefauthors}%
-\unskip\
-\newblock
-\APACrefYearMonthDay{2018}{{\APACmonth{03}}}{}.
-\newblock
-{\BBOQ}\APACrefatitle {Improving Performance of Spatio-Temporal Machine
-  Learning Models Using Forward Feature Selection and Target-Oriented
-  Validation} {Improving performance of spatio-temporal machine learning models
-  using forward feature selection and target-oriented validation}.{\BBCQ}
-\newblock
-\APACjournalVolNumPages{Environmental Modelling \& Software}{101}{}{1--9}.
-\newblock
-\begin{APACrefDOI} \doi{10.1016/j.envsoft.2017.12.001} \end{APACrefDOI}
-\PrintBackRefs{\CurrentBib}
-
-\bibitem [\protect \citeauthoryear {%
 Mil{\'e}si%
 \ \protect \BOthers {.}}{%
 Mil{\'e}si%
@@ -1364,7 +1052,7 @@ Mil{\'e}si, J.%
 , Ankrah, P.%
 , Johan, V.%
 , Marcoux, E.%
-\BCBL {}\ \BBA {} Vinchon, {\relax Ch}.%
+\BCBL {}\ \BBA {} Vinchon, C.%
 \end{APACrefauthors}%
 \unskip\
 \newblock
@@ -1377,40 +1065,6 @@ Mil{\'e}si, J.%
 \APACjournalVolNumPages{Mineral. Deposita}{26}{3}{}.
 \newblock
 \begin{APACrefDOI} \doi{10.1007/BF00209263} \end{APACrefDOI}
-\PrintBackRefs{\CurrentBib}
-
-\bibitem [\protect \citeauthoryear {%
-Nguyen%
-, Chidthaisong%
-, Kieu~Diem%
-\BCBL {}\ \BBA {} Huo%
-}{%
-Nguyen%
-\ \protect \BOthers {.}}{%
-{\protect \APACyear {2021}}%
-}]{%
-nguyen2021Modified}
-\APACinsertmetastar {%
-nguyen2021Modified}%
-\begin{APACrefauthors}%
-Nguyen, C\BPBI T.%
-, Chidthaisong, A.%
-, Kieu~Diem, P.%
-\BCBL {}\ \BBA {} Huo, L\BHBI Z.%
-\end{APACrefauthors}%
-\unskip\
-\newblock
-\APACrefYearMonthDay{2021}{{\APACmonth{02}}}{}.
-\newblock
-{\BBOQ}\APACrefatitle {A {{Modified Bare Soil Index}} to {{Identify Bare Land
-  Features}} during {{Agricultural Fallow-Period}} in {{Southeast Asia Using
-  Landsat}} 8} {A {{Modified Bare Soil Index}} to {{Identify Bare Land
-  Features}} during {{Agricultural Fallow-Period}} in {{Southeast Asia Using
-  Landsat}} 8}.{\BBCQ}
-\newblock
-\APACjournalVolNumPages{Land}{10}{3}{1--17}.
-\newblock
-\begin{APACrefDOI} \doi{10.3390/land10030231} \end{APACrefDOI}
 \PrintBackRefs{\CurrentBib}
 
 \bibitem [\protect \citeauthoryear {%
@@ -1573,38 +1227,6 @@ Phiri, D.%
 \PrintBackRefs{\CurrentBib}
 
 \bibitem [\protect \citeauthoryear {%
-Ploton%
-\ \protect \BOthers {.}}{%
-Ploton%
-\ \protect \BOthers {.}}{%
-{\protect \APACyear {2020}}%
-}]{%
-ploton2020Spatial}
-\APACinsertmetastar {%
-ploton2020Spatial}%
-\begin{APACrefauthors}%
-Ploton, P.%
-, Mortier, F.%
-, {R{\'e}jou-M{\'e}chain}, M.%
-, Barbier, N.%
-, Picard, N.%
-, Rossi, V.%
-\BDBL {}P{\'e}lissier, R.%
-\end{APACrefauthors}%
-\unskip\
-\newblock
-\APACrefYearMonthDay{2020}{{\APACmonth{09}}}{}.
-\newblock
-{\BBOQ}\APACrefatitle {Spatial Validation Reveals Poor Predictive Performance
-  of Large-Scale Ecological Mapping Models} {Spatial validation reveals poor
-  predictive performance of large-scale ecological mapping models}.{\BBCQ}
-\newblock
-\APACjournalVolNumPages{Nat Commun}{11}{1}{4540}.
-\newblock
-\begin{APACrefDOI} \doi{10.1038/s41467-020-18321-y} \end{APACrefDOI}
-\PrintBackRefs{\CurrentBib}
-
-\bibitem [\protect \citeauthoryear {%
 Potapov%
 \ \protect \BOthers {.}}{%
 Potapov%
@@ -1635,66 +1257,6 @@ Potapov, P.%
 \APACjournalVolNumPages{Front. Remote Sens.}{3}{}{1--22}.
 \newblock
 \begin{APACrefDOI} \doi{10.3389/frsen.2022.856903} \end{APACrefDOI}
-\PrintBackRefs{\CurrentBib}
-
-\bibitem [\protect \citeauthoryear {%
-Rikimaru%
-, Roy%
-\BCBL {}\ \BBA {} Miyatake%
-}{%
-Rikimaru%
-\ \protect \BOthers {.}}{%
-{\protect \APACyear {2002}}%
-}]{%
-rikimaru2002Tropical}
-\APACinsertmetastar {%
-rikimaru2002Tropical}%
-\begin{APACrefauthors}%
-Rikimaru, A.%
-, Roy, P\BPBI S.%
-\BCBL {}\ \BBA {} Miyatake, S.%
-\end{APACrefauthors}%
-\unskip\
-\newblock
-\APACrefYearMonthDay{2002}{}{}.
-\newblock
-{\BBOQ}\APACrefatitle {Tropical Forest Cover Density Mapping} {Tropical forest
-  cover density mapping}.{\BBCQ}
-\newblock
-\APACjournalVolNumPages{Tropical Ecology}{43}{1}{39--47}.
-\PrintBackRefs{\CurrentBib}
-
-\bibitem [\protect \citeauthoryear {%
-Roberts%
-\ \protect \BOthers {.}}{%
-Roberts%
-\ \protect \BOthers {.}}{%
-{\protect \APACyear {2017}}%
-}]{%
-roberts2017Crossvalidation}
-\APACinsertmetastar {%
-roberts2017Crossvalidation}%
-\begin{APACrefauthors}%
-Roberts, D\BPBI R.%
-, Bahn, V.%
-, Ciuti, S.%
-, Boyce, M\BPBI S.%
-, Elith, J.%
-, Guillera-Arroita, G.%
-\BDBL {}Dormann, C\BPBI F.%
-\end{APACrefauthors}%
-\unskip\
-\newblock
-\APACrefYearMonthDay{2017}{{\APACmonth{08}}}{}.
-\newblock
-{\BBOQ}\APACrefatitle {Cross-validation Strategies for Data with Temporal,
-  Spatial, Hierarchical, or Phylogenetic Structure} {Cross-validation
-  strategies for data with temporal, spatial, hierarchical, or phylogenetic
-  structure}.{\BBCQ}
-\newblock
-\APACjournalVolNumPages{Ecography}{40}{8}{913--929}.
-\newblock
-\begin{APACrefDOI} \doi{10.1111/ecog.02881} \end{APACrefDOI}
 \PrintBackRefs{\CurrentBib}
 
 \bibitem [\protect \citeauthoryear {%
@@ -1760,36 +1322,6 @@ ros-tonen2021Human}%
   systematic review of evidence from {{Ghana}}}.{\BBCQ}
 \newblock
 \APACjournalVolNumPages{The Extractive Industries and Society}{8}{}{1--16}.
-\PrintBackRefs{\CurrentBib}
-
-\bibitem [\protect \citeauthoryear {%
-Rouse%
-, Haas%
-\BCBL {}\ \BBA {} Deering%
-}{%
-Rouse%
-\ \protect \BOthers {.}}{%
-{\protect \APACyear {1973}}%
-}]{%
-rouse1973Monitoring}
-\APACinsertmetastar {%
-rouse1973Monitoring}%
-\begin{APACrefauthors}%
-Rouse, W.%
-, Haas, R\BPBI H.%
-\BCBL {}\ \BBA {} Deering, W.%
-\end{APACrefauthors}%
-\unskip\
-\newblock
-\APACrefYearMonthDay{1973}{}{}.
-\newblock
-\APACrefbtitle {Monitoring the {{Vernal Advancement}} and {{Retrogradation}}
-  ({{Green Wave Effect}}) of {{Natural Vegetation}}} {Monitoring the {{Vernal
-  Advancement}} and {{Retrogradation}} ({{Green Wave Effect}}) of {{Natural
-  Vegetation}}}\ \APACbVolEdTR {}{Progress {{Report RSC}}\ \BNUM\ E74-10113}.
-\newblock
-\APACaddressInstitution{Goddard Space Flight Center}{Texas A\&M university
-  Remote Sensing Center}.
 \PrintBackRefs{\CurrentBib}
 
 \bibitem [\protect \citeauthoryear {%
@@ -1882,43 +1414,6 @@ Rutazibwa, O\BPBI U.%
 \PrintBackRefs{\CurrentBib}
 
 \bibitem [\protect \citeauthoryear {%
-Shen%
-, Wang%
-, Su%
-, He%
-\BCBL {}\ \BBA {} Li%
-}{%
-Shen%
-\ \protect \BOthers {.}}{%
-{\protect \APACyear {2022}}%
-}]{%
-shen2022bidirectional}
-\APACinsertmetastar {%
-shen2022bidirectional}%
-\begin{APACrefauthors}%
-Shen, Z.%
-, Wang, Y.%
-, Su, H.%
-, He, Y.%
-\BCBL {}\ \BBA {} Li, S.%
-\end{APACrefauthors}%
-\unskip\
-\newblock
-\APACrefYearMonthDay{2022}{{\APACmonth{06}}}{}.
-\newblock
-{\BBOQ}\APACrefatitle {A Bi-Directional Strategy to Detect Land Use Function
-  Change Using Time-Series {{Landsat}} Imagery on {{Google Earth Engine}}:
-  {{A}} Case Study of {{Huangshui River Basin}} in {{China}}} {A bi-directional
-  strategy to detect land use function change using time-series {{Landsat}}
-  imagery on {{Google Earth Engine}}: {{A}} case study of {{Huangshui River
-  Basin}} in {{China}}}.{\BBCQ}
-\newblock
-\APACjournalVolNumPages{Science of Remote Sensing}{5}{}{1--11}.
-\newblock
-\begin{APACrefDOI} \doi{10.1016/j.srs.2022.100039} \end{APACrefDOI}
-\PrintBackRefs{\CurrentBib}
-
-\bibitem [\protect \citeauthoryear {%
 Siachiwena%
 }{%
 Siachiwena%
@@ -1974,38 +1469,6 @@ Snapir, B.%
   Geoinformation}{58}{}{225--233}.
 \newblock
 \begin{APACrefDOI} \doi{10.1016/j.jag.2017.02.009} \end{APACrefDOI}
-\PrintBackRefs{\CurrentBib}
-
-\bibitem [\protect \citeauthoryear {%
-Srivastava%
-, Hinton%
-, Krizhevsky%
-, Sutskever%
-\BCBL {}\ \BBA {} Salakhutdinov%
-}{%
-Srivastava%
-\ \protect \BOthers {.}}{%
-{\protect \APACyear {2014}}%
-}]{%
-srivastava2014Dropout}
-\APACinsertmetastar {%
-srivastava2014Dropout}%
-\begin{APACrefauthors}%
-Srivastava, N.%
-, Hinton, G.%
-, Krizhevsky, A.%
-, Sutskever, I.%
-\BCBL {}\ \BBA {} Salakhutdinov, R.%
-\end{APACrefauthors}%
-\unskip\
-\newblock
-\APACrefYearMonthDay{2014}{}{}.
-\newblock
-{\BBOQ}\APACrefatitle {Dropout: {{A Simple Way}} to {{Prevent Neural Networks}}
-  from {{Overfitting}}} {Dropout: {{A Simple Way}} to {{Prevent Neural
-  Networks}} from {{Overfitting}}}.{\BBCQ}
-\newblock
-\APACjournalVolNumPages{Journal of Machine Learning Research}{15}{}{}.
 \PrintBackRefs{\CurrentBib}
 
 \bibitem [\protect \citeauthoryear {%
@@ -2099,33 +1562,42 @@ Tharwat, A.%
 \PrintBackRefs{\CurrentBib}
 
 \bibitem [\protect \citeauthoryear {%
-Tucker%
+Torchiana%
+, Rosenbaum%
+, Scott%
+\BCBL {}\ \BBA {} {Souza-Rodrigues}%
 }{%
-Tucker%
-}{%
-{\protect \APACyear {1979}}%
+Torchiana%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2025}}%
 }]{%
-tucker1979Red}
+torchiana2025Improving}
 \APACinsertmetastar {%
-tucker1979Red}%
+torchiana2025Improving}%
 \begin{APACrefauthors}%
-Tucker, C\BPBI J.%
+Torchiana, A\BPBI L.%
+, Rosenbaum, T.%
+, Scott, P\BPBI T.%
+\BCBL {}\ \BBA {} {Souza-Rodrigues}, E.%
 \end{APACrefauthors}%
 \unskip\
 \newblock
-\APACrefYearMonthDay{1979}{}{}.
+\APACrefYearMonthDay{2025}{{\APACmonth{03}}}{}.
 \newblock
-{\BBOQ}\APACrefatitle {Red and {{Photographic Infrared}} l,Lnear
-  {{Combinations}} for {{Monitoring Vegetation}}} {Red and {{Photographic
-  Infrared}} l,lnear {{Combinations}} for {{Monitoring Vegetation}}}.{\BBCQ}
+{\BBOQ}\APACrefatitle {Improving {{Estimates}} of {{Transitions}} from
+  {{Satellite Data}}: {{A Hidden Markov Model Approach}}} {Improving
+  {{Estimates}} of {{Transitions}} from {{Satellite Data}}: {{A Hidden Markov
+  Model Approach}}}.{\BBCQ}
 \newblock
-\APACjournalVolNumPages{Remote Sensing of Environment}{8}{}{127--150}.
+\APACjournalVolNumPages{Review of Economics and Statistics}{107}{2}{426--441}.
+\newblock
+\begin{APACrefDOI} \doi{10.1162/rest_a_01301} \end{APACrefDOI}
 \PrintBackRefs{\CurrentBib}
 
 \bibitem [\protect \citeauthoryear {%
-USGS%
+{U.S. Geological Survey}%
 }{%
-USGS%
+{U.S. Geological Survey}%
 }{%
 {\protect \APACyear {2022}}%
 }]{%
@@ -2133,52 +1605,17 @@ usgs2022Landsat}
 \APACinsertmetastar {%
 usgs2022Landsat}%
 \begin{APACrefauthors}%
-USGS, T.%
+{U.S. Geological Survey}.%
 \end{APACrefauthors}%
 \unskip\
 \newblock
 \APACrefYearMonthDay{2022}{{\APACmonth{11}}}{}.
 \newblock
-\APACrefbtitle {Landsat {{Collection}} 2 {{Level-2 Science Products}}
-  \textbar{} {{U}}.{{S}}. {{Geological Survey}}.} {Landsat {{Collection}} 2
-  {{Level-2 Science Products}} \textbar{} {{U}}.{{S}}. {{Geological Survey}}.}
+\APACrefbtitle {Landsat {{Collection}} 2 {{Level-2 Science Products}}.}
+  {Landsat {{Collection}} 2 {{Level-2 Science Products}}.}
 \newblock
 \APAChowpublished
   {https://www.usgs.gov/landsat-missions/landsat-collection-2-level-2-science-products}.
-\PrintBackRefs{\CurrentBib}
-
-\bibitem [\protect \citeauthoryear {%
-Valavi%
-, Elith%
-, Lahoz-Monfort%
-\BCBL {}\ \BBA {} Guillera-Arroita%
-}{%
-Valavi%
-\ \protect \BOthers {.}}{%
-{\protect \APACyear {2019}}%
-}]{%
-valavi2019Block}
-\APACinsertmetastar {%
-valavi2019Block}%
-\begin{APACrefauthors}%
-Valavi, R.%
-, Elith, J.%
-, Lahoz-Monfort, J\BPBI J.%
-\BCBL {}\ \BBA {} Guillera-Arroita, G.%
-\end{APACrefauthors}%
-\unskip\
-\newblock
-\APACrefYearMonthDay{2019}{{\APACmonth{02}}}{}.
-\newblock
-{\BBOQ}\APACrefatitle {Block {{CV}}: {{An R}} Package for Generating Spatially
-  or Environmentally Seperated Folds for k-Fold Cross-Validation of Species
-  Distribution Models} {Block {{CV}}: {{An R}} package for generating spatially
-  or environmentally seperated folds for k-fold cross-validation of species
-  distribution models}.{\BBCQ}
-\newblock
-\APACjournalVolNumPages{Methods Ecol Evol}{10}{2}{225--232}.
-\newblock
-\begin{APACrefDOI} \doi{10.1111/2041-210X.13107} \end{APACrefDOI}
 \PrintBackRefs{\CurrentBib}
 
 \bibitem [\protect \citeauthoryear {%
@@ -2243,34 +1680,6 @@ Wright, M\BPBI N.%
 \PrintBackRefs{\CurrentBib}
 
 \bibitem [\protect \citeauthoryear {%
-Xu%
-}{%
-Xu%
-}{%
-{\protect \APACyear {2006}}%
-}]{%
-xu2006Modification}
-\APACinsertmetastar {%
-xu2006Modification}%
-\begin{APACrefauthors}%
-Xu, H.%
-\end{APACrefauthors}%
-\unskip\
-\newblock
-\APACrefYearMonthDay{2006}{{\APACmonth{07}}}{}.
-\newblock
-{\BBOQ}\APACrefatitle {Modification of Normalised Difference Water Index
-  ({{NDWI}}) to Enhance Open Water Features in Remotely Sensed Imagery}
-  {Modification of normalised difference water index ({{NDWI}}) to enhance open
-  water features in remotely sensed imagery}.{\BBCQ}
-\newblock
-\APACjournalVolNumPages{International Journal of Remote
-  Sensing}{27}{14}{3025--3033}.
-\newblock
-\begin{APACrefDOI} \doi{10.1080/01431160600589179} \end{APACrefDOI}
-\PrintBackRefs{\CurrentBib}
-
-\bibitem [\protect \citeauthoryear {%
 Yamba%
 \ \protect \BOthers {.}}{%
 Yamba%
@@ -2328,6 +1737,10 @@ Zanaga, D.%
 \newblock
 \APACrefbtitle {{{ESA WorldCover}} 10 m 2020 V100 ({{Version}} V100).} {{{ESA
   WorldCover}} 10 m 2020 v100 ({{Version}} v100).}
+\newblock
+\APACaddressPublisher{}{Zenodo}.
+\newblock
+\begin{APACrefDOI} \doi{10.5281/zenodo.5571936} \end{APACrefDOI}
 \PrintBackRefs{\CurrentBib}
 
 \bibitem [\protect \citeauthoryear {%

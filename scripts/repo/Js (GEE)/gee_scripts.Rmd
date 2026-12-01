@@ -1,7 +1,7 @@
 ---
 title: "Google Earth Engine scripts: Landsat composites and training samples"
 subtitle: "Supplement to *Quantification of Ghana's historical mining expansion*"
-author: "Hannes Bräuer (Norwegian University of Life Sciences, NMBU)"
+author: "Anonymous (for peer review)"
 date: "`r format(Sys.Date(), '%d %B %Y')`"
 output:
   html_document:
@@ -24,13 +24,14 @@ knitr::opts_chunk$set(eval = FALSE, echo = TRUE)
 
 # Overview
 
-This document reproduces the two Google Earth Engine (GEE) scripts used in
+This document reproduces the three Google Earth Engine (GEE) scripts used in
 the study, with their full code. The code chunks are identical to the
 standalone files in the repository's `gee/` folder:
 
 | Script | Purpose | Output |
 |---|---|---|
-| `01_landsat_composites.js` | Annual 3-year dry-season medoid composites, 2000–2019, with spectral indices, texture and terrain bands | 20 GeoTIFFs (Google Drive folder `GEE_Ghana_Mining_Medoid`) |
+| `01_landsat_composites.js` | Annual 3-year dry-season medoid composites, 2000–2021, with spectral indices, texture and terrain bands | 22 GeoTIFFs (Google Drive folder `GEE_Ghana_Mining_Medoid`) |
+| `01b_ghana_wide_composite_2019.js` | One Ghana-wide 2019 composite for the training data, with the same processing as script 1 | 3 latitude-zone GeoTIFF tiles (Google Drive folder `GEE_Ghana_Mining_Medoid`), merged in R by `00a_merge_composite_tiles.R` |
 | `02_export_training_samples.js` | Reference layers for manual labelling, and export of the labelled points | CSVs (Google Drive folder `GEE_Manual_Sampling`) and GEE table assets |
 
 The composites and the training points are the inputs to the R analysis
@@ -44,8 +45,11 @@ file, change the asset paths under `projects/XXX/assets/` to
 your own project, click **Run**, and start the export tasks in the **Tasks**
 tab. The chunks of each script below, taken in order, form the complete file.
 
-Citation: Bräuer, H. (TODO year). Quantification of Ghana's historical mining
-expansion. *GIScience & Remote Sensing*. <https://doi.org/TODO>
+Citation: The annual mining footprints for 2000 to 2019, the training data and the area statistics are openly available in Zenodo at [DOI withheld for peer review]
+The Google Earth Engine and R code used to produce them is archived in Zenodo at [DOI withheld for peer review], with the development version at [repository URL withheld for peer review]
+
+Landsat imagery was accessed through Google Earth Engine (Gorelick et al., 2017).
+Mining polygons are available from Maus et al. (2022). District boundaries can be accessed from Ruggles et al. (2025).
 
 # Script 1: Landsat composites (`01_landsat_composites.js`)
 
@@ -182,27 +186,20 @@ function applyScaleFactorsL8L9(image) {
 // ===============================================================
 
 function harmonizeOLItoETM(image) {
-  // Coefficients from Roy et al. (2016) Table 2
-  // OLI = slope * ETM + intercept -> ETM = (OLI - intercept) / slope
-  // For consistency, we transform OLI TO ETM+ reference
-  var coefficients = {
-    BLUE:  {slope: 0.8850, intercept: 0.0183},
-    GREEN: {slope: 0.9317, intercept: 0.0123},
-    RED:   {slope: 0.9372, intercept: 0.0123},
-    NIR:   {slope: 0.8339, intercept: 0.0448},
-    SWIR1: {slope: 0.8639, intercept: 0.0306},
-    SWIR2: {slope: 0.9165, intercept: 0.0116}
-  };
-  
-  var harmonized = image
-    .select('BLUE').subtract(coefficients.BLUE.intercept).divide(coefficients.BLUE.slope).rename('BLUE')
-    .addBands(image.select('GREEN').subtract(coefficients.GREEN.intercept).divide(coefficients.GREEN.slope).rename('GREEN'))
-    .addBands(image.select('RED').subtract(coefficients.RED.intercept).divide(coefficients.RED.slope).rename('RED'))
-    .addBands(image.select('NIR').subtract(coefficients.NIR.intercept).divide(coefficients.NIR.slope).rename('NIR'))
-    .addBands(image.select('SWIR1').subtract(coefficients.SWIR1.intercept).divide(coefficients.SWIR1.slope).rename('SWIR1'))
-    .addBands(image.select('SWIR2').subtract(coefficients.SWIR2.intercept).divide(coefficients.SWIR2.slope).rename('SWIR2'));
-  
-  return harmonized.copyProperties(image, image.propertyNames());
+  // Coefficients from Roy et al. (2016) Table 2, OLS OLI-to-ETM+ functions:
+  // ETM+ = intercept + slope * OLI
+  var bands = ['BLUE', 'GREEN', 'RED', 'NIR', 'SWIR1', 'SWIR2'];
+  var slopes = ee.Image.constant([0.8850, 0.9317, 0.9372, 0.8339, 0.8639, 0.9165]);
+  var intercepts = ee.Image.constant([0.0183, 0.0123, 0.0123, 0.0448, 0.0306, 0.0116]);
+
+  var harmonized = image.select(bands)
+    .multiply(slopes)
+    .add(intercepts)
+    .clamp(0, 1)
+    .rename(bands)
+    .toFloat();
+
+  return ee.Image(harmonized.copyProperties(image, image.propertyNames()));
 }
 ```
 
@@ -363,12 +360,13 @@ function processL7(image) {
 // ===============================================================
 
 function harmonizeDMSPtoVIIRS(dmspImage) {
-  // Harmonization
+  // Harmonization based on Li et al. (2021) - verify coefficients
   // Standard approach: polynomial transformation
   var dn = dmspImage.select('stable_lights');
   
   // Quadratic transformation (typical form from literature)
   // VIIRS_equiv = a + b*DMSP + c*DMSP^2
+  // Coefficients should be verified from Li et al. (2021)
   var harmonized = dn
     .multiply(0.92)      // Linear coefficient
     .add(dn.pow(2).multiply(0.001))  // Quadratic term
@@ -636,6 +634,7 @@ function getThreeYearDrySeasonCollection(centerYear, regionOfInterest) {
       
     } else if (year <= 2021) {
       // Landsat 7 & 8 - HARMONIZE L8 to L7 reference
+      // Dry season ending 2022 uses L8 & L9 below (L7 orbit drift)
       var l7 = L7_COLLECTION
         .filterDate(dates.start, dates.end)
         .filterBounds(filterArea)
@@ -696,11 +695,11 @@ function createThreeYearComposite(centerYear, regionOfInterest) {
   
   print('  Total images in 3-year window:', collection.size());
   
-  // CORRECTED: Use MEDOID instead of percentile (Flood 2013)
+  // Use MEDOID instead of percentile (Flood 2013)
   var bands = ['BLUE', 'GREEN', 'RED', 'NIR', 'SWIR1', 'SWIR2'];
   var baseComposite = calculateMedoid(collection, bands);
   
-  // Add derived bands (literature-endorsed only)
+  // Add derived bands (literature-endorsed)
   var withIndices = addSpectralIndices(baseComposite);
   var withTexture = addTextureMetrics(withIndices);
   var withTopo = addTopographicFeatures(withTexture, regionOfInterest);
@@ -835,7 +834,7 @@ var ndviBaseline = calculateNDVIBaseline(studyArea);
 
 // Export years
 var annualSeries = [];
-for (var year = 2000; year <= 2019; year++) {
+for (var year = 2000; year <= 2021; year++) {
   annualSeries.push(year);
 }
 
@@ -896,10 +895,6 @@ Map.addLayer(sample2010,
   {bands: ['RED', 'GREEN', 'BLUE'], min: 0, max: 0.3}, 
   'RGB 2009-2011 Medoid');
 
-print('========================================');
-print('CORRECTED COMPOSITE CREATION');
-print('========================================');
-print('Key corrections:');
 print('✓ Medoid compositing (Flood 2013)');
 print('✓ Cross-sensor harmonization (Roy et al. 2016)');
 print('✓ Literature-endorsed indices only');
@@ -909,13 +904,142 @@ print('✓ 50% cloud threshold as per paper');
 print('========================================');
 ```
 
+# Script 1b: Ghana-wide 2019 training composite (`01b_ghana_wide_composite_2019.js`)
+
+**Summary of the method**
+
+The training data are extracted from a single 2019 composite that covers all
+of Ghana rather than only the 5 km mining buffer. The processing is the same
+as in Script 1: the same 3-year dry-season window (2018–2020), scene filter,
+cloud masking, scaling, cross-sensor harmonization, medoid compositing and
+derived bands. Only the region changes:
+
+- **Region:** Ghana's border (`USDOS/LSIB_SIMPLE/2017`) instead of the
+  buffered mining polygons. The NDVI baseline (2000–2004) is also computed
+  over all of Ghana.
+- **Export grid:** one shared 30 m grid in EPSG:32630, anchored at UTM (0, 0)
+  through `crsTransform`, so the tiles align exactly.
+- **Tiling:** the export is split into three overlapping latitude zones
+  (Northern, Forest–Transition, Coastal) to keep each task small. The zones
+  do not affect pixel values. The tiles are stacked in R with `terra::vrt()`
+  by `00a_merge_composite_tiles.R`.
+
+**To build the complete file**, paste the chunks of Script 1 from *Script
+header* through *NDVI baseline for anomaly calculation*, then append the
+chunks below. They replace Script 1's *Export function*, *Batch processing*
+and *Visualization* chunks.
+
+### Script header
+
+```{js, eval=FALSE}
+// ===============================================================
+// GHANA MINING COMPOSITE - GHANA-WIDE 2019 (TRAINING)
+// Same processing as the buffered composites; only the region differs
+// ===============================================================
+```
+
+### Ghana-wide region and export grid
+
+```{js, eval=FALSE}
+// ===============================================================
+// GHANA-WIDE 2019 COMPOSITE
+// Every function above is identical to the buffered script.
+// Only the region changes: Ghana's border instead of the 5 km mining buffer.
+// ===============================================================
+
+var FULL_YEAR = 2019;
+var fullRegion = ghanaGeometry;
+var fullBounds = fullRegion.bounds();
+
+// One shared 30 m grid (anchored at UTM 0,0) so the zone tiles align exactly
+// and terra::vrt() can stack them without resampling.
+var GRID_TRANSFORM = [CONFIG.OUTPUT_SCALE, 0, 0, 0, -CONFIG.OUTPUT_SCALE, 0];
+
+// Latitude bands [south, north]. They only split the export into smaller tasks;
+// pixel values do not depend on them. Bands overlap slightly so no row is lost.
+var ZONES = {
+  Northern:         [7.99, 11.50],
+  ForestTransition: [6.49,  8.01],
+  Coastal:          [4.50,  6.51]
+};
+
+// NDVI baseline (2000-2004) computed over all of Ghana
+print('Calculating NDVI baseline from 2000-2004 over Ghana...');
+var ndviBaselineFull = calculateNDVIBaseline(fullRegion);
+
+var fullComposite = createThreeYearComposite(FULL_YEAR, fullRegion);
+fullComposite = addNDVIAnomaly(fullComposite, ndviBaselineFull);
+
+print('Bands in Ghana-wide composite:', fullComposite.bandNames());
+```
+
+### Export by latitude zone
+
+```{js, eval=FALSE}
+// ===============================================================
+// EXPORT (file names match 00a_merge_composite_tiles.R:
+// Mining_Composite_2019_Zone_<Zone>-XXXXXXXXXX-XXXXXXXXXX.tif)
+// ===============================================================
+
+Object.keys(ZONES).forEach(function(zone) {
+  var lat = ZONES[zone];
+  var zoneRegion = ee.Geometry.Rectangle([-3.5, lat[0], 1.5, lat[1]], null, false)
+    .intersection(fullBounds, ee.ErrorMargin(1));
+  var name = 'Mining_Composite_' + FULL_YEAR + '_Zone_' + zone;
+
+  Export.image.toDrive({
+    image: fullComposite,
+    description: name,
+    folder: 'GEE_Ghana_Mining_Medoid',
+    fileNamePrefix: name,
+    region: zoneRegion,
+    crs: CONFIG.OUTPUT_CRS,
+    crsTransform: GRID_TRANSFORM,
+    maxPixels: 1e13,
+    fileFormat: 'GeoTIFF',
+    formatOptions: {
+      cloudOptimized: true
+    }
+  });
+
+  print('Export queued: ' + name);
+});
+```
+
+### Visualization
+
+```{js, eval=FALSE}
+// ===============================================================
+// VISUALIZATION
+// ===============================================================
+
+Map.centerObject(fullRegion, 7);
+Map.addLayer(fullComposite,
+  {bands: ['RED', 'GREEN', 'BLUE'], min: 0, max: 0.3},
+  'RGB 2018-2020 Medoid (Ghana)');
+Map.addLayer(fullComposite.select('BSI'),
+  {min: -0.5, max: 0.5, palette: ['green', 'yellow', 'red']},
+  'BSI 2018-2020 (Ghana)', false);
+Map.addLayer(miningPolygons2019, {color: 'red'}, 'Mining Polygons 2019');
+Object.keys(ZONES).forEach(function(zone) {
+  var lat = ZONES[zone];
+  Map.addLayer(ee.Geometry.Rectangle([-3.5, lat[0], 1.5, lat[1]], null, false)
+    .intersection(fullBounds, ee.ErrorMargin(1)), {color: 'yellow'}, 'Zone ' + zone, false);
+});
+
+print('✓ Same processing as buffered composites');
+print('✓ Region: Ghana border (USDOS/LSIB_SIMPLE/2017)');
+print('✓ 3 zone exports on one shared 30 m UTM grid');
+print('========================================');
+```
+
 
 # Script 2: Training sample export (`02_export_training_samples.js`)
 
 **Summary of the method**
 
-Training points were placed by hand on the 2019 composite, with the RGB
-composite as the primary reference. ESA WorldCover 2020 and NDVI were
+Training points were placed by hand on the Ghana-wide 2019 composite
+(Script 1b), with the RGB composite as the primary reference. ESA WorldCover 2020 and NDVI were
 displayed as visual aids only. Points were stratified into three zones by
 distance to the 2019 mining polygons: inside the polygons (zone 1), 0–2 km
 outside (zone 2) and 2–5 km outside (zone 3). The hand-placed geometries are

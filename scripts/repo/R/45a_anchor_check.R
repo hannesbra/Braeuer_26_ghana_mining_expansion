@@ -38,7 +38,7 @@ LEASE_MAX_M     <- 10000   # lease clip: polygons in own lease within 10 km
 T10_FRAC        <- 0.10    # establishment threshold = 10% of 2019 mined extent
 T10_MIN_HA      <- 10
 
-PRED_2019 <- file.path(PATHS$out_constrained, "predictions", "prediction_2019_shrinking.tif")
+PRED_2019 <- file.path(PATHS$out_constrained, "predictions", "prediction_2019_hmm.tif")   # 20 (HMM)
 if (!file.exists(PRED_2019))
   PRED_2019 <- file.path(PATHS$national_predictions, "prediction_2019.tif")
 

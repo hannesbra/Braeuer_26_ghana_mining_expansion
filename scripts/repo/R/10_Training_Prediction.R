@@ -4,7 +4,9 @@
 # MAIN classification: one NATIONAL random forest on all 27 usable
 # candidate bands (locked in NATIONAL_CONFIG$features). Spatial block
 # CV on the shared national folds (variogram buffer), a bootstrapped
-# ensemble on all training points, then yearly rasters 2000-2019:
+# ensemble on all training points, then yearly rasters for
+# PREDICT_CONFIG$predict_years (2000-2021; 2020-2021 only confirm late
+# onsets in 20):
 # class, normalised entropy and 3-band class probabilities.
 #
 # 03_feature_importance_validation. wrote the shared fold cache used here. With the same folds, band
@@ -305,4 +307,4 @@ elapsed <- difftime(Sys.time(), start_time, units = "mins")
 cat("\n================================================================\n")
 cat(sprintf("National model complete in %.1f min\n", as.numeric(elapsed)))
 cat("================================================================\n")
-cat("Rerun downstream: 20 -> 30 -> 40 -> 41 -> 45 -> 50 -> 51 -> 60/61\n")
+cat("Rerun downstream: 20 -> 25 -> 30 -> 40 -> 41 -> 45 -> 50 -> 51 -> 60/61 -> 70\n")

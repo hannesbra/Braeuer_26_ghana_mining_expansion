@@ -3,20 +3,18 @@
 These scripts build the annual Landsat composites and export the manually
 collected training samples used in:
 
-> Bräuer, H. (???). *Quantification of Ghana's historical mining expansion.*
+> Anonymous (???). *Quantification of Ghana's historical mining expansion.*
 > GIScience & Remote Sensing. https://doi.org/TODO
 
 The Earth Engine part of the workflow produces two inputs for the R analysis:
 
-1. Annual 3-year dry-season medoid composites, 2000–2019 (GeoTIFF)
+1. Annual 3-year dry-season medoid composites, 2000–2021 (GeoTIFF)
 2. Manually labelled training points (CSV)
 
 | Script | Purpose | Output |
 |---|---|---|
-| `01_landsat_composites.js` | Builds one composite per year, 2000–2019, with spectral indices, texture and terrain bands | 20 GeoTIFFs in Google Drive folder `GEE_Ghana_Mining_Medoid` |
+| `01_landsat_composites.js` | Builds one composite per year, 2000–2021, with spectral indices, texture and terrain bands | 22 GeoTIFFs in Google Drive folder `GEE_Ghana_Mining_Medoid` |
 | `02_export_training_samples.js` | Displays reference layers for manual labelling and exports the labelled points | CSVs in Google Drive folder `GEE_Manual_Sampling`, plus Earth Engine table assets |
-
-TODO: rename the files above if your script names differ.
 
 ---
 
@@ -26,7 +24,7 @@ TODO: rename the files above if your script names differ.
   https://earthengine.google.com
 - The scripts run in the Earth Engine **JavaScript Code Editor**
   (https://code.earthengine.google.com). No local installation is needed.
-- About 5–10 GB of free Google Drive space for the composite exports.
+- About 5–10 GB of free Google Drive space for the each of the composite exports.
 
 ### Public datasets (loaded automatically)
 
@@ -43,7 +41,7 @@ TODO: rename the files above if your script names differ.
 
 ### Your own assets (must be uploaded first)
 
-Both scripts read assets from `projects/ee-hannes23braeuer/assets/`. To
+Both scripts read assets from `projects/XXX/assets/`. To
 reproduce the workflow, upload these files from the data archive to your own
 Earth Engine project. Then change the asset paths at the top of each script.
 
@@ -62,7 +60,7 @@ Earth Engine project. Then change the asset paths at the top of each script.
   (`CONFIG.BUFFER_KM`). Images are filtered to Ghana, and the export is
   cropped to the bounding box of the buffered area.
 - **Temporal window:** for target year *t*, all dry-season scenes
-  (1 November to 30 April) from the seasons ending in *t*−1, *t* and *t*+1.
+  (1 November to 1 May) from the seasons ending in *t*−1, *t* and *t*+1.
   The 2000 composite therefore draws on scenes from November 1998 to April 2001.
 - **Scene filter:** scene cloud cover below 50 %.
 - **Cloud masking:** uses the `QA_PIXEL` band. Cloud and cloud-shadow pixels
@@ -186,6 +184,3 @@ TODO DOI. You do not need to rerun this script to reproduce the analysis.
 
 ## Full references in the paper appendix
 
-## Licence
-
-Code: TODO (for example MIT). Data: see the data archive.

@@ -8,7 +8,7 @@
 # 27 usable candidate bands (see NATIONAL_CONFIG$features; the band
 # audit in 03 supports this choice). The latitude
 # zones below are kept for two purposes only:
-#   * reporting accuracy per zone (40), composite QC (42), maps (50)
+#   * reporting accuracy per zone (40), composite QC (42),
 #   * the zone-specific benchmark in the appendix (41)
 # ================================================================
 
@@ -40,9 +40,8 @@ PATHS <- list(
   out_validation    = file.path(DATA_ROOT, "Ghana_Tifs", "P4_VALIDATION")
 )
 
-# Yearly rasters of the national model (10), kept apart from the old
-# zone-model rasters in P1_UNCONSTRAINED/predictions. Downstream scripts
-# (20, 30, 45, 45a, 50, 60, 61) read from here.
+# Yearly rasters of the national model (10), kept in P1_UNCONSTRAINED/predictions.
+# Downstream scripts(20, 30, 45, 45a, 50, 60, 61) read from here.
 PATHS$national_predictions   <- file.path(PATHS$out_unconstrained, "national_predictions")
 PATHS$national_probabilities <- file.path(PATHS$national_predictions, "probabilities")
 
@@ -51,7 +50,7 @@ PATHS$national_probabilities <- file.path(PATHS$national_predictions, "probabili
 # ----------------------------------------------------------------
 # P1-P4 hold models, rasters and intermediate tables. Everything that
 # goes into the paper lives in P5_RESULTS, and the shareable data
-# product for the socio-economic analysis in P6_FINAL_FOOTPRINT.
+# product for possible socio-economic analysis in P6_FINAL_FOOTPRINT.
 #
 #   P5_RESULTS/
 #     figures/<NN_topic>/   one folder per producing script (NN = script number)
@@ -121,7 +120,7 @@ HOUSEKEEPING_BANDS <- c(
   "VALID_PIXEL_COUNT"
 )
 
-# Bands whose meaning changes within 2000-2019 (DMSP -> VIIRS in 2013).
+# Bands whose meaning changes within 2000-2021 (DMSP -> VIIRS in 2013).
 # A model trained on 2019 values would read the 2000-2012 values on a
 # different scale, which biases the back-cast.
 TEMPORALLY_UNSTABLE_BANDS <- c("NIGHTLIGHT", "NIGHTLIGHT_NORM", "IS_LIT",
@@ -242,11 +241,7 @@ CV_CONFIG <- list(
 NATIONAL_CONFIG <- list(
   # --- Band set ------------------------------------------------------
   # LOCKED: all 27 candidate bands (CANDIDATE_BANDS minus ENTROPY, which
-  # is constant in the 2019 composite). In the feature audit (03) this
-  # set beat the decorrelated top-10 under spatial CV (accuracy 0.870
-  # vs 0.858, mining F1 0.784 vs 0.758, McNemar p = 0.03). The top-10
-  # set stays in selected_file and is the M1 benchmark in 41.
-  # Set to NULL to read selected_file instead.
+  # is constant in the 2019 composite).
   features       = c("BLUE", "GREEN", "RED", "NIR", "SWIR1", "SWIR2",
                      "NDVI", "NDWI", "MNDWI", "AWEI_NSH", "AWEI_SH",
                      "BSI", "NDBI", "IRON_OXIDE", "CLAY_INDEX", "CI", "BI",
@@ -287,8 +282,23 @@ NATIONAL_CONFIG <- list(
 # ----------------------------------------------------------------
 # 9. PREDICTION CONFIG
 # ----------------------------------------------------------------
+# report_years : years in every result table, map and figure
+# predict_years: years classified by 10. The two years after the report
+#                period are used by 20 ONLY to confirm onsets in the last
+#                report years (an onset needs 2 of the next 3 observed
+#                years); they are never reported.
 PREDICT_CONFIG <- list(
   base_year           = 2019,
-  predict_years       = 2000:2019,
-  write_probabilities = TRUE   # 3-band probability rasters for 30
+  report_years        = 2000:2019,
+  predict_years       = 2000:2021,
+  write_probabilities = TRUE   # 3-band probability rasters, read by 20
 )
+
+# ----------------------------------------------------------------
+# 10. TRANSITION-CONSTRAINT DOMAIN (20, 30, 70)
+# ----------------------------------------------------------------
+# The constrained yearly maps cover the bounding box of the mining
+# polygons plus this buffer, inside AND outside the polygons, so both can
+# be compared visually. All areas and validation statistics count only
+# cells whose centre lies inside a polygon.
+DOMAIN_BUFFER_M <- 5000
