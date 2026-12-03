@@ -35,8 +35,7 @@ standalone files in the repository's `gee/` folder:
 | `02_export_training_samples.js` | Reference layers for manual labelling, and export of the labelled points | CSVs (Google Drive folder `GEE_Manual_Sampling`) and GEE table assets |
 
 The composites and the training points are the inputs to the R analysis
-(random forest classification, spatially blocked cross-validation, backward
-transition rules and Monte Carlo uncertainty). See `gee/README.md` for the
+(random forest classification, HMM transition rules and error-adjusted area estimates). See `gee/README.md` for the
 band table, asset requirements and output column definitions.
 
 **To run the code**, open the GEE Code Editor
@@ -66,8 +65,7 @@ Mining polygons are available from Maus et al. (2022). District boundaries can b
 - **Compositing:** medoid (Flood, 2013).
 - **Features:** 6 reflectance bands, 12 spectral indices, 5 NIR texture
   metrics and 4 terrain variables (the 27 classifier features), plus
-  night-light, quality and NDVI-anomaly bands that are exported but not used
-  in the classifier.
+  night-light, quality and NDVI-anomaly bands.
 - **Output:** EPSG:32630 (UTM 30N), 30 m, cloud-optimized GeoTIFF.
 
 ### Script header
